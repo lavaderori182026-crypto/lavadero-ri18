@@ -328,7 +328,7 @@ const promoCond=p=>[p.veh?'Solo '+vehById(p.veh).n:'',p.dias&&p.dias.length?p.di
 
 /* ---------- estado de la interfaz ---------- */
 const U={
-  r:{veh:'auto',srvs:['ducha'],catSrv:'basico',fecha:hoy(),hora:null,nombre:'',wa:'',chapa:'',cupon:'',cuponAplicado:'',obs:'',hecho:null,tried:false},
+  r:{veh:'auto',srvs:['ducha'],catSrv:null,fecha:hoy(),hora:null,nombre:'',wa:'',chapa:'',cupon:'',cuponAplicado:'',obs:'',hecho:null,tried:false},
   mis:{wa:''},
   l:{fecha:hoy()}
 };
@@ -378,11 +378,10 @@ function vReservar(){
        const grupos=[['basico','🧽','Básicos'],['adicional','✨','Adicionales'],['especializado','🔧','Especializados']];
        const vis=srvVisibles();
        const catBtn=([cat,ic,tit])=>{const n=vis.filter(s=>(s.cat||'basico')===cat).length;return `<button class="opt ${r.catSrv===cat?'sel':''}" data-act="catsrv" data-v="${cat}" ${n?'':'disabled style="opacity:.4"'}><div class="t">${ic} ${tit}</div><div class="d">${n} servicio${n===1?'':'s'}</div></button>`};
-       const catActual=grupos.find(([cat])=>cat===r.catSrv)||grupos[0];
        const marc=s=>(r.srvs||[]).includes(s.id);
        const srvBtn=s=>`<button class="opt ${marc(s)?'sel':''}" data-act="srv" data-v="${s.id}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(s.n)}</span><span class="tag">⏱ ${durTxt(s.min)}</span></div><div class="d">${esc(s.d)}</div><div class="row"><span>${enPromo(s,r.veh,r.fecha)?`<span style="text-decoration:line-through;color:#94a3b8;font-size:13px;margin-right:6px">${gs(s.p[r.veh])}</span><span class="price" style="color:#d97706">${gs(precio(s,r.veh,r.fecha))}</span> <span class="tag" style="background:#fef3c7;color:#92400e">PROMO</span>`:`<span class="price">${gs(precio(s,r.veh,r.fecha))}</span>${tienePromo(s,r.veh)?`<br><span class="tag" style="background:#fef3c7;color:#92400e">Promo ${gs(s.pp[r.veh])} los ${esc(diasPromoTxt())}</span>`:''}`}</span><span class="${marc(s)?'g':''}" style="font-size:13px;font-weight:700">${marc(s)?'✓ Agregado':'+ Agregar'}</span></div></button>`;
-       const xs=vis.filter(s=>(s.cat||'basico')===catActual[0]);
-       return `<div class="sub" style="margin-bottom:8px">Podés elegir más de un servicio: se suman el precio y la duración.</div><div class="opts o3">${grupos.map(catBtn).join('')}</div><div style="margin-top:14px"><div class="opts o2">${xs.length?xs.map(srvBtn).join(''):'<div class="sub">No hay servicios en esta categoría para este vehículo.</div>'}</div></div>`;
+       const xs=r.catSrv?vis.filter(s=>(s.cat||'basico')===r.catSrv):[];
+       return `<div class="sub" style="margin-bottom:8px">Elegí una categoría para ver los servicios. Podés marcar más de uno: se suman el precio y la duración.</div><div class="opts o3">${grupos.map(catBtn).join('')}</div>${r.catSrv?`<div style="margin-top:14px"><div class="opts o2">${xs.length?xs.map(srvBtn).join(''):'<div class="sub">No hay servicios en esta categoría para este vehículo.</div>'}</div></div>`:''}`;
      })()}</div></div>
     <div class="card"><div class="step" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:12px"><div class="num">3</div><div><h2>Día y hora</h2><div class="sub">Disponibilidad real según las reservas ya tomadas y la duración del servicio</div></div></div>
       <input type="date" class="i" style="width:auto" data-in="r.fecha" min="${hoy()}" max="${addD(hoy(),30)}" value="${r.fecha}"></div>
