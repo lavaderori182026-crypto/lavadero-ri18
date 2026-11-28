@@ -328,7 +328,7 @@ const promoCond=p=>[p.veh?'Solo '+vehById(p.veh).n:'',p.dias&&p.dias.length?p.di
 
 /* ---------- estado de la interfaz ---------- */
 const U={
-  r:{veh:'auto',srv:'ducha',catSrv:'basico',fecha:hoy(),hora:null,nombre:'',wa:'',chapa:'',cupon:'',cuponAplicado:'',obs:'',hecho:null,tried:false},
+  r:{veh:'auto',srvs:['ducha'],catSrv:'basico',fecha:hoy(),hora:null,nombre:'',wa:'',chapa:'',cupon:'',cuponAplicado:'',obs:'',hecho:null,tried:false},
   mis:{wa:''},
   l:{fecha:hoy()}
 };
@@ -349,7 +349,10 @@ function render(){
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ================= CLIENTE: RESERVAR ================= */
-function precioActual(){const r=U.r,s=srvById(r.srv);const base=precio(s,r.veh,r.fecha);const ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa,r.nombre);const desc=ce&&ce.ok?Math.round(base*ce.p.pct/100):0;return{base,desc,total:base-desc,ce}}
+const srvsSel=r=>(r.srvs&&r.srvs.length?r.srvs:['ducha']).map(srvById).filter(Boolean);
+const minTotal=r=>srvsSel(r).reduce((a,s)=>a+s.min,0);
+const nombresSrv=r=>srvsSel(r).map(s=>s.n).join(' + ');
+function precioActual(){const r=U.r;const base=srvsSel(r).reduce((a,s)=>a+precio(s,r.veh,r.fecha),0);const ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa,r.nombre);const desc=ce&&ce.ok?Math.round(base*ce.p.pct/100):0;return{base,desc,total:base-desc,ce}}
 function vReservar(){
   const C=cfg(),r=U.r;
   if(r.hecho)return vHecho();
@@ -376,9 +379,10 @@ function vReservar(){
        const vis=srvVisibles();
        const catBtn=([cat,ic,tit])=>{const n=vis.filter(s=>(s.cat||'basico')===cat).length;return `<button class="opt ${r.catSrv===cat?'sel':''}" data-act="catsrv" data-v="${cat}" ${n?'':'disabled style="opacity:.4"'}><div class="t">${ic} ${tit}</div><div class="d">${n} servicio${n===1?'':'s'}</div></button>`};
        const catActual=grupos.find(([cat])=>cat===r.catSrv)||grupos[0];
-       const srvBtn=s=>`<button class="opt ${r.srv===s.id?'sel':''}" data-act="srv" data-v="${s.id}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(s.n)}</span><span class="tag">⏱ ${durTxt(s.min)}</span></div><div class="d">${esc(s.d)}</div><div class="row"><span>${enPromo(s,r.veh,r.fecha)?`<span style="text-decoration:line-through;color:#94a3b8;font-size:13px;margin-right:6px">${gs(s.p[r.veh])}</span><span class="price" style="color:#d97706">${gs(precio(s,r.veh,r.fecha))}</span> <span class="tag" style="background:#fef3c7;color:#92400e">PROMO</span>`:`<span class="price">${gs(precio(s,r.veh,r.fecha))}</span>${tienePromo(s,r.veh)?`<br><span class="tag" style="background:#fef3c7;color:#92400e">Promo ${gs(s.pp[r.veh])} los ${esc(diasPromoTxt())}</span>`:''}`}</span><span class="${r.srv===s.id?'g':''}" style="font-size:13px;font-weight:700">${r.srv===s.id?'✓ Elegido':'Elegir'}</span></div></button>`;
+       const marc=s=>(r.srvs||[]).includes(s.id);
+       const srvBtn=s=>`<button class="opt ${marc(s)?'sel':''}" data-act="srv" data-v="${s.id}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(s.n)}</span><span class="tag">⏱ ${durTxt(s.min)}</span></div><div class="d">${esc(s.d)}</div><div class="row"><span>${enPromo(s,r.veh,r.fecha)?`<span style="text-decoration:line-through;color:#94a3b8;font-size:13px;margin-right:6px">${gs(s.p[r.veh])}</span><span class="price" style="color:#d97706">${gs(precio(s,r.veh,r.fecha))}</span> <span class="tag" style="background:#fef3c7;color:#92400e">PROMO</span>`:`<span class="price">${gs(precio(s,r.veh,r.fecha))}</span>${tienePromo(s,r.veh)?`<br><span class="tag" style="background:#fef3c7;color:#92400e">Promo ${gs(s.pp[r.veh])} los ${esc(diasPromoTxt())}</span>`:''}`}</span><span class="${marc(s)?'g':''}" style="font-size:13px;font-weight:700">${marc(s)?'✓ Agregado':'+ Agregar'}</span></div></button>`;
        const xs=vis.filter(s=>(s.cat||'basico')===catActual[0]);
-       return `<div class="opts o3">${grupos.map(catBtn).join('')}</div><div style="margin-top:14px"><div class="opts o2">${xs.length?xs.map(srvBtn).join(''):'<div class="sub">No hay servicios en esta categoría para este vehículo.</div>'}</div></div>`;
+       return `<div class="sub" style="margin-bottom:8px">Podés elegir más de un servicio: se suman el precio y la duración.</div><div class="opts o3">${grupos.map(catBtn).join('')}</div><div style="margin-top:14px"><div class="opts o2">${xs.length?xs.map(srvBtn).join(''):'<div class="sub">No hay servicios en esta categoría para este vehículo.</div>'}</div></div>`;
      })()}</div></div>
     <div class="card"><div class="step" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:12px"><div class="num">3</div><div><h2>Día y hora</h2><div class="sub">Disponibilidad real según las reservas ya tomadas y la duración del servicio</div></div></div>
       <input type="date" class="i" style="width:auto" data-in="r.fecha" min="${hoy()}" max="${addD(hoy(),30)}" value="${r.fecha}"></div>
@@ -391,7 +395,7 @@ function vReservar(){
   </div>`;
 }
 function vSlots(){
-  const C=cfg(),r=U.r,s=srvById(r.srv),need=Math.ceil(s.min/60);
+  const C=cfg(),r=U.r,need=Math.ceil(minTotal(r)/60);
   const esHoy=r.fecha===hoy(),ahora=new Date().getHours()+new Date().getMinutes()/60;
   if((C.diasCerrado||[]).includes(dow(r.fecha))){r.hora=null;return `<div class="note" style="text-align:center;font-size:15px">😴 Los <b>${DIAS[dow(r.fecha)].endsWith('s')?DIAS[dow(r.fecha)]:DIAS[dow(r.fecha)]+'s'}</b> el lavadero está cerrado. Elegí otro día.</div>`}
   if((C.diasReserva||[]).length&&!C.diasReserva.includes(dow(r.fecha))){r.hora=null;return `<div class="note" style="text-align:center;font-size:15px">🗓 Las reservas online solo se toman los <b>${C.diasReserva.map(d=>DIAS[d]).join(' y ')}</b>. Para otro día, escribinos por WhatsApp.</div>`}
@@ -402,13 +406,13 @@ function vSlots(){
     if(h+need>C.cierre){dis=true;lab='No entra antes del cierre'}
     else if(esHoy&&h<=ahora){dis=true;lab='Ya pasó'}
     else if([...Array(need).keys()].some(k=>bloqHora(r.fecha,h+k))){dis=true;lab='Sin reservas disponibles'}
-    else{const l=libres(r.fecha,h,s.min);if(l<=0){dis=true;lab='Boxes llenos'}else{lab=l===1?'Último box':l+' boxes libres';cls=l===1?'a':'g'}}
+    else{const l=libres(r.fecha,h,minTotal(r));if(l<=0){dis=true;lab='Boxes llenos'}else{lab=l===1?'Último box':l+' boxes libres';cls=l===1?'a':'g'}}
     if(dis&&r.hora===h)r.hora=null;
     out+=`<button class="opt slot ${r.hora===h?'sel':''}" ${dis?'disabled':''} data-act="hora" data-v="${h}"><div class="t">${hh(h)}</div><div class="d ${cls}">● ${lab}</div></button>`;
   }
-  return `<div class="opts o4">${out}</div>${need>1?`<div class="sub" style="margin-top:10px">Este servicio ocupa un box ${durTxt(s.min)}: solo mostramos horarios con lugar durante todo ese tiempo.</div>`:''}${U.r.tried&&r.hora==null?'<div class="err">Elegí un horario</div>':''}`;
+  return `<div class="opts o4">${out}</div>${need>1?`<div class="sub" style="margin-top:10px">Este servicio ocupa un box ${durTxt(minTotal(r))}: solo mostramos horarios con lugar durante todo ese tiempo.</div>`:''}${U.r.tried&&r.hora==null?'<div class="err">Elegí un horario</div>':''}`;
 }
-function errs(){const r=U.r,e={};if(r.nombre.trim().length<3)e.nombre='Escribí tu nombre y apellido';if(!waOk(r.wa))e.wa='Número de celular paraguayo, ej. 0981 555 123';if(chapaN(r.chapa).length<5)e.chapa='Escribí la chapa completa';if(r.hora==null)e.hora=1;return e}
+function errs(){const r=U.r,e={};if(r.nombre.trim().length<3)e.nombre='Escribí tu nombre y apellido';if(!waOk(r.wa))e.wa='Número de celular paraguayo, ej. 0981 555 123';if(chapaN(r.chapa).length<5)e.chapa='Escribí la chapa completa';if(r.hora==null)e.hora=1;if(!(r.srvs||[]).length)e.srv=1;return e}
 function vDatos(){
   const r=U.r,e=r.tried?errs():{},ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa,r.nombre);
   return `<div class="fg">
@@ -424,13 +428,13 @@ function vDatos(){
   <button class="btn big" data-act="confirmar">Confirmar reserva</button>`;
 }
 function vResumen(){
-  const C=cfg(),r=U.r,s=srvById(r.srv),p=precioActual();
+  const C=cfg(),r=U.r,ss=srvsSel(r),p=precioActual();
   return `<div class="sum"><h3>Resumen de tu turno <span class="tag" style="background:#06b6d422;color:#67e8f9">Sin seña</span></h3>
    <div class="ln">Vehículo <b>${esc(vehById(r.veh).n)}</b></div>
-   <div class="ln">Servicio <b style="color:#22d3ee">${esc(s.n)}</b></div>
-   <div class="ln">Duración <b>${durTxt(s.min)}</b></div>
+   <div class="ln">Servicio${ss.length>1?'s':''} <b style="color:#22d3ee">${esc(nombresSrv(r))}</b></div>
+   <div class="ln">Duración <b>${durTxt(minTotal(r))}</b></div>
    <div class="ln">Día y hora <b>${fLarga(r.fecha)} · ${r.hora!=null?hh(r.hora):'<span style="color:#fbbf24">elegí hora</span>'}</b></div>
-   <hr>${enPromo(s,r.veh,r.fecha)?`<div class="ln">Precio normal <b style="text-decoration:line-through;color:#94a3b8">${gs(s.p[r.veh])}</b></div><div class="ln">Precio promo <b style="color:#fbbf24">${gs(p.base)}</b></div>`:`<div class="ln">Precio <b>${gs(p.base)}</b></div>`}
+   <hr>${ss.map(s=>enPromo(s,r.veh,r.fecha)?`<div class="ln">${esc(s.n)} <b><span style="text-decoration:line-through;color:#94a3b8;font-weight:400">${gs(s.p[r.veh])}</span> <span style="color:#fbbf24">${gs(precio(s,r.veh,r.fecha))}</span></b></div>`:`<div class="ln">${esc(s.n)} <b>${gs(precio(s,r.veh,r.fecha))}</b></div>`).join('')}
    ${p.desc?`<div class="ln">Cupón ${esc(p.ce.p.code)} (−${p.ce.p.pct}%) <b style="color:#34d399">−${gs(p.desc)}</b></div>`:''}
    <hr><div class="tot"><span>Total al retirar</span><span>${gs(p.total)}</span></div>
    ${vTransf(true)}
@@ -606,13 +610,13 @@ function drawCobrar(){
    <div class="bar" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="m-cerrar">Volver</button><button class="btn green" data-act="m-cobrar-ok">Confirmar cobro</button></div>`);
 }
 function mWalkin(){
-  const C=cfg();M.w={veh:'auto',srv:C.servicios[0].id,chapa:'',nombre:'',wa:'',lavadores:[],box:''};drawWalkin();
+  const C=cfg();M.w={veh:'auto',srvs:[C.servicios[0].id],chapa:'',nombre:'',wa:'',lavadores:[],box:''};drawWalkin();
 }
 function drawWalkin(){
   const C=cfg(),w=M.w;
   modal(`<h3>Atención sin reserva</h3>
    <label class="f">Vehículo</label><div class="seg">${C.vehiculos.map(v=>`<button class="${w.veh===v.id?'sel':''}" data-act="w-veh" data-v="${v.id}">${esc(v.n)}</button>`).join('')}</div>
-   <div style="margin-top:12px"><label class="f">Servicio</label><select class="i" data-in="M.w.srv">${srvVisibles().map(s=>`<option value="${s.id}" ${w.srv===s.id?'selected':''}>${esc(s.n)} — ${gs(precio(s,w.veh,U.l.fecha))}${enPromo(s,w.veh,U.l.fecha)?' (promo)':''}</option>`).join('')}</select></div>
+   <div style="margin-top:12px"><label class="f">Servicio (podés marcar más de uno)</label><div style="max-height:220px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px;padding:8px">${srvVisibles().map(s=>`<label style="display:flex;justify-content:space-between;gap:8px;padding:5px 2px;font-size:14px"><span><input type="checkbox" data-act="w-srv" data-v="${s.id}" ${(w.srvs||[]).includes(s.id)?'checked':''}> ${esc(s.n)}</span><span class="sub">${gs(precio(s,w.veh,U.l.fecha))}${enPromo(s,w.veh,U.l.fecha)?' (promo)':''}</span></label>`).join('')}</div></div>
    <div class="fg" style="margin-top:12px"><div><label class="f">Chapa *</label><input class="i" data-in="M.w.chapa" value="${esc(w.chapa)}" style="text-transform:uppercase"></div><div><label class="f">Nombre</label><input class="i" data-in="M.w.nombre" value="${esc(w.nombre)}"></div>
    <div><label class="f">WhatsApp (para avisar)</label><input class="i" data-in="M.w.wa" value="${esc(w.wa)}" inputmode="tel"></div>
    <div></div></div>
@@ -1309,16 +1313,16 @@ document.addEventListener('click',async e=>{
   if(a==='cerrar-fondo'){if(e.target===b)modal('');return}
   try{switch(a){
   case 'veh':r.veh=v;render();break;
-  case 'srv':r.srv=v;render();break;
-  case 'catsrv':{r.catSrv=v;const vis=srvVisibles().filter(s=>(s.cat||'basico')===v);if(vis.length&&!vis.some(s=>s.id===r.srv))r.srv=vis[0].id;render();break}
+  case 'srv':{const L=(r.srvs||[]).slice();const i=L.indexOf(v);if(i>=0){if(L.length>1)L.splice(i,1);else{toast('Tenés que elegir al menos un servicio');break}}else L.push(v);r.srvs=L;render();break}
+  case 'catsrv':r.catSrv=v;render();break;
   case 'hora':r.hora=Number(v);render();break;
   case 'usar-cupon':r.cupon=v;r.cuponAplicado=v;render();setTimeout(()=>document.querySelector('[data-in="r.cupon"]')?.scrollIntoView({behavior:'smooth',block:'center'}),50);break;
   case 'aplicar':r.cuponAplicado=r.cupon.trim().toUpperCase();r.cupon=r.cuponAplicado;$('#resumen').innerHTML=vResumen();render();break;
   case 'confirmar':{
     r.tried=true;const er=errs();if(Object.keys(er).length){render();toast('Revisá los datos marcados');break}
-    const s=srvById(r.srv);if(libres(r.fecha,r.hora,s.min)<=0){r.hora=null;render();toast('Ese horario se acaba de ocupar. Elegí otro.');break}
+    const ss=srvsSel(r),min=minTotal(r);if(libres(r.fecha,r.hora,min)<=0){r.hora=null;render();toast('Ese horario se acaba de ocupar. Elegí otro.');break}
     const p=precioActual(),idn=codigo();
-    const doc={codigo:idn,fecha:r.fecha,hora:r.hora,min:s.min,veh:r.veh,srv:s.id,servicio:s.n,precio:p.base,descuento:p.desc,cupon:p.desc?p.ce.p.code:'',total:p.total,nombre:r.nombre.trim(),wa:normWa(r.wa),chapa:chapaN(r.chapa),obs:r.obs.trim(),estado:'reservado',origen:'online',creado:Date.now(),nombreTrae:r.otroTrae?(r.nombreTrae||'').trim():'',waTrae:r.otroTrae&&waOk(r.waTrae)?normWa(r.waTrae):''};
+    const doc={codigo:idn,fecha:r.fecha,hora:r.hora,min,veh:r.veh,srv:ss.map(s=>s.id),servicio:nombresSrv(r),precio:p.base,descuento:p.desc,cupon:p.desc?p.ce.p.code:'',total:p.total,nombre:r.nombre.trim(),wa:normWa(r.wa),chapa:chapaN(r.chapa),obs:r.obs.trim(),estado:'reservado',origen:'online',creado:Date.now(),nombreTrae:r.otroTrae?(r.nombreTrae||'').trim():'',waTrae:r.otroTrae&&waOk(r.waTrae)?normWa(r.waTrae):''};
     b.disabled=true;try{await put('reservas',idn,doc)}catch(err){b.disabled=false;break}
     U.r=Object.assign({},U.r,{hecho:doc,hora:null,obs:'',cupon:'',cuponAplicado:'',tried:false});render();scrollTo(0,0);break}
   case 'nueva':U.r.hecho=null;render();break;
@@ -1355,11 +1359,12 @@ document.addEventListener('click',async e=>{
   case 'toggle-lav':{const x=S.reservas[id];let L=lavs(x).slice();if(L.includes(v))L=L.filter(z=>z!==v);else{if(L.length>=MAXLAV){toast('Máximo '+MAXLAV+' lavadores por servicio');break}L.push(v)}await patch('reservas',id,{lavadores:L,lavador:undefined});break}
   case 'w-lav':{const L=M.w.lavadores;M.w.chapa=document.querySelector('[data-in="M.w.chapa"]').value;M.w.nombre=document.querySelector('[data-in="M.w.nombre"]').value;M.w.wa=document.querySelector('[data-in="M.w.wa"]').value;if(L.includes(v))M.w.lavadores=L.filter(z=>z!==v);else if(L.length>=MAXLAV)toast('Máximo '+MAXLAV+' lavadores');else L.push(v);drawWalkin();break}
   case 'w-veh':M.w.veh=v;drawWalkin();break;
+  case 'w-srv':{const L=(M.w.srvs||[]).slice();const i=L.indexOf(v);if(i>=0){if(L.length>1)L.splice(i,1);else{toast('Tenés que elegir al menos un servicio');break}}else L.push(v);M.w.srvs=L;drawWalkin();break}
   case 'w-ok':{
     const w=M.w;w.chapa=document.querySelector('[data-in="M.w.chapa"]').value;w.nombre=document.querySelector('[data-in="M.w.nombre"]').value;w.wa=document.querySelector('[data-in="M.w.wa"]').value;
     if(chapaN(w.chapa).length<4){toast('Escribí la chapa');break}
-    const s=srvById(w.srv),now=new Date(),idn='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    const doc={codigo:codigo(),fecha:U.l.fecha,hora:U.l.fecha===hoy()?now.getHours():cfg().apertura,min:s.min,veh:w.veh,srv:s.id,servicio:s.n,precio:precio(s,w.veh,U.l.fecha),descuento:0,cupon:'',total:precio(s,w.veh,U.l.fecha),nombre:w.nombre.trim(),wa:waOk(w.wa)?normWa(w.wa):'',chapa:chapaN(w.chapa),obs:'',estado:'espera',origen:'local',creado:Date.now(),llegada:Date.now(),nombreTrae:w.otroTrae?(w.nombreTrae||'').trim():'',waTrae:w.otroTrae&&waOk(w.waTrae)?normWa(w.waTrae):''};
+    const ss=(w.srvs&&w.srvs.length?w.srvs:[cfg().servicios[0].id]).map(srvById).filter(Boolean),min=ss.reduce((a,s)=>a+s.min,0),tot=ss.reduce((a,s)=>a+precio(s,w.veh,U.l.fecha),0),now=new Date(),idn='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    const doc={codigo:codigo(),fecha:U.l.fecha,hora:U.l.fecha===hoy()?now.getHours():cfg().apertura,min,veh:w.veh,srv:ss.map(s=>s.id),servicio:ss.map(s=>s.n).join(' + '),precio:tot,descuento:0,cupon:'',total:tot,nombre:w.nombre.trim(),wa:waOk(w.wa)?normWa(w.wa):'',chapa:chapaN(w.chapa),obs:'',estado:'espera',origen:'local',creado:Date.now(),llegada:Date.now(),nombreTrae:w.otroTrae?(w.nombreTrae||'').trim():'',waTrae:w.otroTrae&&waOk(w.waTrae)?normWa(w.waTrae):''};
     if(w.box)doc.box=w.box;if(w.lavadores.length)doc.lavadores=w.lavadores.slice();
     await put('reservas',idn,doc);modal('');toast('Vehículo agregado a la espera');break}
   case 'chk-foto-del':{M.chk.fotos.splice(Number(v),1);drawChecklist();break}
