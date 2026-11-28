@@ -158,13 +158,15 @@ const normWa=s=>{let d=String(s||'').replace(/\D/g,'');if(d.startsWith('595'))d=
 const waOk=s=>/^9\d{8}$/.test(normWa(s));
 const waLink=(num,txt)=>'https://wa.me/595'+normWa(num)+'?text='+encodeURIComponent(txt);
 const chapaN=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const nombreN=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
 const codigo=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let i=0;i<8;i++)o+=c[Math.floor(Math.random()*c.length)];return o};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
 
 /* ---------- configuración por defecto (editable en Local > Ajustes) ---------- */
 const DEF={
   boxes:3,apertura:7,cierre:18,recepcionDesde:'06:40',diasCerrado:[0],
-  nivelesSuciedad:[{id:'n1',n:'Nivel 1 (Barro moderado)',recargo:0},{id:'n2',n:'Nivel 2 (Barro severo)',recargo:0}],whatsappLocal:'0974758701',transfAlias:'RUC 80105432-0',transfTitular:'GRUPO BRIO S.A.',pozoPct:40,ipsSemanal:65250,ivaPct:10,comAdmPct:2,comAdmMeta:12000000,promoDias:[2,3,4],fijos:{'Alquiler':5000000,'Inversión de compra (Llave) a 5 años':1800000},
+  nivelesSuciedad:[{id:'n1',n:'Nivel 1 (Barro moderado)',recargo:0},{id:'n2',n:'Nivel 2 (Barro severo)',recargo:0}],
+  checklistItems:['Rayones','Golpes / abolladuras','Faros o vidrios dañados','Llantas / tapacubos','Espejos','Tapizados con manchas'],whatsappLocal:'0974758701',transfAlias:'RUC 80105432-0',transfTitular:'GRUPO BRIO S.A.',pozoPct:40,ipsSemanal:65250,ivaPct:10,comAdmPct:2,comAdmMeta:12000000,promoDias:[2,3,4],fijos:{'Alquiler':5000000,'Inversión de compra (Llave) a 5 años':1800000},
   direccion:'R.I. 18 Pitiantuta y Rafael Barret, Asunción',
   vehiculos:[{id:'auto',n:'Auto',d:'Sedán / Hatchback'},{id:'suv',n:'SUV',d:'Cerrada / 3 hileras'},{id:'cam',n:'Camioneta',d:'Pick-up / 4×4'}],
   servicios:[
@@ -310,16 +312,19 @@ function boxesAhora(){
 
 /* ---------- cupones ---------- */
 const lavadosDe=wa=>{const w=normWa(wa);if(!w)return 0;return list('reservas').filter(r=>normWa(r.wa)===w&&r.cobro).length};
-function cuponEstado(code,veh,fecha,wa){
+const vehiculosDe=(wa,nombre)=>{const w=normWa(wa),n=nombreN(nombre);if(!w&&!n)return 0;const chapas=new Set();list('reservas').forEach(r=>{if((w&&normWa(r.wa)===w)||(n&&nombreN(r.nombre)===n))chapas.add(chapaN(r.chapa))});return chapas.size};
+function cuponEstado(code,veh,fecha,wa,nombre){
   if(!code)return null;
   const p=cfg().promos.find(x=>x.code.toUpperCase()===code.toUpperCase().trim());
   if(!p||!p.activo)return{ok:false,msg:'Cupón inexistente o vencido'};
   if(p.veh&&p.veh!==veh)return{ok:false,msg:'Válido solo para '+vehById(p.veh).n};
   if(p.dias&&p.dias.length&&!p.dias.includes(dow(fecha)))return{ok:false,msg:'Válido solo los '+p.dias.map(d=>DIAS[d]).join(' y ')};
   if(p.minLavados){const n=lavadosDe(wa);if(n<p.minLavados)return{ok:false,msg:`Cupón de fidelidad: te faltan ${p.minLavados-n} lavado(s) más con este WhatsApp`}}
+  if(p.minVehiculos){const n=vehiculosDe(wa,nombre);if(n<p.minVehiculos)return{ok:false,msg:`Cupón familiar: se necesitan ${p.minVehiculos} vehículos registrados a tu nombre o WhatsApp (tenés ${n})`}}
+  if(p.soloWa&&p.soloWa.length&&!p.soloWa.includes(normWa(wa)))return{ok:false,msg:'Cupón exclusivo de sorteo: este WhatsApp no está entre los ganadores'};
   return{ok:true,p,msg:p.pct+'% de descuento aplicado'};
 }
-const promoCond=p=>[p.veh?'Solo '+vehById(p.veh).n:'',p.dias&&p.dias.length?p.dias.map(d=>DIAS[d]).join(' y '):'Todos los días',p.minLavados?`Desde el lavado N° ${p.minLavados+1}`:''].filter(Boolean).join(' · ');
+const promoCond=p=>[p.veh?'Solo '+vehById(p.veh).n:'',p.dias&&p.dias.length?p.dias.map(d=>DIAS[d]).join(' y '):'Todos los días',p.minLavados?`Desde el lavado N° ${p.minLavados+1}`:'',p.minVehiculos?`Familias con ${p.minVehiculos}+ vehículos (mismo WhatsApp o nombre)`:'',p.soloWa&&p.soloWa.length?`Exclusivo sorteo (${p.soloWa.length} ganador${p.soloWa.length>1?'es':''})`:''].filter(Boolean).join(' · ');
 
 /* ---------- estado de la interfaz ---------- */
 const U={
@@ -344,7 +349,7 @@ function render(){
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ================= CLIENTE: RESERVAR ================= */
-function precioActual(){const r=U.r,s=srvById(r.srv);const base=precio(s,r.veh,r.fecha);const ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa);const desc=ce&&ce.ok?Math.round(base*ce.p.pct/100):0;return{base,desc,total:base-desc,ce}}
+function precioActual(){const r=U.r,s=srvById(r.srv);const base=precio(s,r.veh,r.fecha);const ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa,r.nombre);const desc=ce&&ce.ok?Math.round(base*ce.p.pct/100):0;return{base,desc,total:base-desc,ce}}
 function vReservar(){
   const C=cfg(),r=U.r;
   if(r.hecho)return vHecho();
@@ -402,7 +407,7 @@ function vSlots(){
 }
 function errs(){const r=U.r,e={};if(r.nombre.trim().length<3)e.nombre='Escribí tu nombre y apellido';if(!waOk(r.wa))e.wa='Número de celular paraguayo, ej. 0981 555 123';if(chapaN(r.chapa).length<5)e.chapa='Escribí la chapa completa';if(r.hora==null)e.hora=1;return e}
 function vDatos(){
-  const r=U.r,e=r.tried?errs():{},ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa);
+  const r=U.r,e=r.tried?errs():{},ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa,r.nombre);
   return `<div class="fg">
    <div><label class="f">Nombre y apellido *</label><input class="i" data-in="r.nombre" value="${esc(r.nombre)}" placeholder="Ej. Carlos Benítez"><div class="err">${e.nombre||''}</div></div>
    <div><label class="f">WhatsApp *</label><input class="i" data-in="r.wa" inputmode="tel" value="${esc(r.wa)}" placeholder="Ej. 0981 555 123"><div class="err">${e.wa||''}</div></div>
@@ -563,6 +568,8 @@ function rCard(r){
   const selB=`<select data-ch="box" data-id="${r.id}"><option value="">Box…</option>${Array.from({length:C.boxes},(_,i)=>`<option ${Number(r.box)===i+1?'selected':''} value="${i+1}">Box ${i+1}</option>`).join('')}</select>`;
   const selL=`<div class="sub" style="margin-top:6px">Lavadores (hasta ${MAXLAV}):</div>${chipsLav(lavs(r),'toggle-lav',r.id)}`;
   const selNivel=r.veh==='cam'&&r.estado!=='cobrado'?`<div class="sub" style="margin-top:6px">Nivel de suciedad (camioneta):</div><select data-ch="nivel" data-id="${r.id}"><option value="">Normal (sin recargo)</option>${(C.nivelesSuciedad||[]).map(n=>`<option ${r.nivel===n.id?'selected':''} value="${n.id}">${esc(n.n)}${n.recargo?' (+'+gs(n.recargo)+')':''}</option>`).join('')}</select></div>`:'';
+  const nMarcados=r.checklist?Object.keys(r.checklist.items||{}).length:0;
+  const chkBtn=r.estado!=='cobrado'?`<div style="margin-top:6px"><button class="btn sm ghost" data-act="checklist" data-id="${r.id}">📋 ${r.checklist?'Ver/editar checklist':'Checklist de recepción'}</button>${r.checklist?`<span class="sub">${nMarcados?nMarcados+' daño(s) marcado(s)':'sin daños marcados'}${(r.checklist.fotos||[]).length?' · '+r.checklist.fotos.length+' foto(s)':''}</span>`:''}</div>`:'';
   let acts='';
   if(r.estado==='reservado')acts=`<button class="btn sm amber" data-act="empezar" data-id="${r.id}">Llegó · empezar</button><button class="btn sm ghost" data-act="novino" data-id="${r.id}">No vino</button><button class="btn sm red" data-act="cancelar" data-id="${r.id}">Cancelar</button>`;
   if(r.estado==='espera')acts=`<button class="btn sm amber" data-act="empezar" data-id="${r.id}">Empezar lavado</button><button class="btn sm red" data-act="cancelar" data-id="${r.id}">Se fue / cancelar</button>`;
@@ -573,7 +580,7 @@ function rCard(r){
   return `<div class="rc"><div class="h"><span>${hh(r.hora)} · <span class="chapa">${esc(r.chapa)}</span></span><span>${gs(r.total)}</span></div>
    <div class="m">${esc(vehById(r.veh).n)} · ${esc(r.servicio)}<br>${esc(r.nombre||'Sin nombre')}${r.origen==='local'?' · <i>sin reserva</i>':''}${r.estado==='espera'&&r.llegada?'<br><b style="color:#7c3aed">Esperando desde las '+new Date(r.llegada).toTimeString().slice(0,5)+'</b>':''}${r.cupon?' · cupón '+esc(r.cupon):''}${r.waDueno?'<br>🧑 Dueño del vehículo: '+esc(r.waDueno):''}</div>
    ${r.obs?`<div class="obs">📝 ${esc(r.obs)}</div>`:''}
-   ${r.estado!=='cobrado'?`<div style="margin:8px 0">${selL}${selNivel}</div>`:`<div class="m">${esc(lavTxt(r))}</div>`}${warn}
+   ${r.estado!=='cobrado'?`<div style="margin:8px 0">${selL}${selNivel}${chkBtn}</div>`:`<div class="m">${esc(lavTxt(r))}</div>`}${warn}
    <div class="acts">${acts}</div></div>`;
 }
 
@@ -610,6 +617,48 @@ function drawWalkin(){
    ${w.otroTrae?`<div style="margin-top:6px"><label class="f">WhatsApp del dueño del vehículo (opcional)</label><input class="i" data-in="M.w.waDueno" value="${esc(w.waDueno||'')}" inputmode="tel"></div>`:''}
    <div style="margin-top:12px"><label class="f">Lavadores (hasta ${MAXLAV})</label>${chipsLav(w.lavadores,'w-lav')}</div>
    <div class="bar" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="m-cerrar">Volver</button><button class="btn" data-act="w-ok">Poner en espera</button></div>`);
+}
+
+/* ================= CHECKLIST DE RECEPCIÓN ================= */
+function mChecklist(id){
+  const r=S.reservas[id],ck=r.checklist||{};
+  M.chk={id,items:{...(ck.items||{})},obs:ck.obs||'',fotos:(ck.fotos||[]).slice()};
+  drawChecklist();
+}
+function drawChecklist(){
+  const C=cfg(),m=M.chk,r=S.reservas[m.id];
+  modal(`<h3>Checklist de recepción · <span class="chapa">${esc(r.chapa)}</span></h3>
+   <div class="sub" style="margin-bottom:10px">Marcá lo que el vehículo ya tenía al llegar, para evitar reclamos después.</div>
+   <div style="display:flex;flex-direction:column;gap:8px">${C.checklistItems.map((it,i)=>`<label style="font-size:14px"><input type="checkbox" data-chk="M.chk.items.i${i}" ${m.items['i'+i]?'checked':''}> ${esc(it)}</label>`).join('')}</div>
+   <div style="margin-top:12px"><label class="f">Otras observaciones</label><textarea class="i" data-in="M.chk.obs" rows="3" placeholder="Ej. falta tapa de llanta trasera derecha">${esc(m.obs)}</textarea></div>
+   <div style="margin-top:12px"><label class="f">Fotos (opcional, hasta 4)</label><input type="file" accept="image/*" multiple id="chkFile">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${m.fotos.map((f,i)=>`<div style="position:relative"><img src="${f}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #ddd"><button data-act="chk-foto-del" data-v="${i}" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#dc2626;color:#fff;border:none;font-size:12px;cursor:pointer">✕</button></div>`).join('')}</div></div>
+   <div class="bar" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="m-cerrar">Cerrar</button><button class="btn" data-act="chk-ok">Guardar checklist</button></div>`);
+  const inp=document.getElementById('chkFile');
+  if(inp)inp.onchange=async e=>{
+    const files=Array.from(e.target.files||[]).slice(0,4-m.fotos.length);
+    for(const f of files){try{m.fotos.push(await comprimirFoto(f))}catch(err){}}
+    drawChecklist();
+  };
+}
+function comprimirFoto(file){
+  return new Promise((res,rej)=>{
+    const rd=new FileReader();
+    rd.onerror=rej;
+    rd.onload=()=>{
+      const img=new Image();
+      img.onerror=rej;
+      img.onload=()=>{
+        const max=900,esc2=Math.min(1,max/Math.max(img.width,img.height));
+        const w=Math.round(img.width*esc2),h=Math.round(img.height*esc2);
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        res(cv.toDataURL('image/jpeg',0.6));
+      };
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
 }
 
 /* ================= CALENDARIO MENSUAL ================= */
@@ -1023,8 +1072,8 @@ function vClientes(){
 function vPromos(){
   const C=cfg();
   return `<div class="card"><div class="bar" style="justify-content:space-between"><h2>Promociones</h2><button class="btn ghost sm" data-act="add-promo">+ Agregar promoción</button></div>
-   <div class="sub">"Mín. lavados" (opcional): el cupón solo se puede usar si ese WhatsApp ya tiene esa cantidad de lavados anteriores registrados (fidelidad, se cuenta por cobros registrados a ese número).</div>
-   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:900px"><tr><th>Activa</th><th>Cupón</th><th>Nombre</th><th>%</th><th>Vehículo</th><th>Días</th><th>Mín. lavados</th><th></th></tr>
+   <div class="sub">"Mín. lavados" (opcional): el cupón solo se puede usar si ese WhatsApp ya tiene esa cantidad de lavados anteriores registrados (fidelidad, se cuenta por cobros registrados a ese número). "Mín. vehículos" (opcional, código familiar): solo se puede usar si ese cliente (mismo WhatsApp o mismo nombre y apellido) ya tiene registrada esa cantidad de chapas distintas. "Sorteo": si cargás números de WhatsApp (separados por coma), el cupón queda exclusivo para esos ganadores — nadie más puede usarlo aunque tenga el código.</div>
+   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:1250px"><tr><th>Activa</th><th>Cupón</th><th>Nombre</th><th>%</th><th>Vehículo</th><th>Días</th><th>Mín. lavados</th><th>Mín. vehículos (familiar)</th><th>Sorteo: WhatsApp ganadores</th><th></th></tr>
    ${C.promos.map((p,i)=>`<tr>
     <td><input type="checkbox" name="pa_${i}" ${p.activo?'checked':''}></td>
     <td><input class="i" name="pc_${i}" value="${esc(p.code)}" style="width:110px;text-transform:uppercase"></td>
@@ -1033,6 +1082,8 @@ function vPromos(){
     <td><select class="i" name="pv_${i}" style="width:110px"><option value="" ${!p.veh?'selected':''}>Todos</option>${C.vehiculos.map(v=>`<option value="${v.id}" ${p.veh===v.id?'selected':''}>${esc(v.n)}</option>`).join('')}</select></td>
     <td><div style="display:flex;flex-wrap:wrap;gap:4px;max-width:220px">${[1,2,3,4,5,6,0].map(d=>`<label style="font-size:12px"><input type="checkbox" name="pd_${i}_${d}" ${(p.dias||[]).includes(d)?'checked':''}> ${DIAS[d].slice(0,2)}</label>`).join('')}</div></td>
     <td><input class="i" name="pml_${i}" value="${p.minLavados||''}" style="width:70px" placeholder="Ej. 5"></td>
+    <td><input class="i" name="pmv_${i}" value="${p.minVehiculos||''}" style="width:70px" placeholder="Ej. 2"></td>
+    <td><input class="i" name="psw_${i}" value="${esc((p.soloWa||[]).join(', '))}" style="min-width:160px" placeholder="Ej. 0981111111, 0982222222"></td>
     <td><button class="btn ghost sm" data-act="del-promo" data-v="${i}">🗑</button></td>
    </tr>`).join('')}</table></div>
    <div style="margin-top:16px;text-align:right"><button class="btn big" style="width:auto;padding:14px 30px" data-act="guardar-promos">Guardar promociones</button></div></div>`;
@@ -1048,6 +1099,9 @@ async function guardarPromos(){
     const dias=[1,2,3,4,5,6,0].filter(d=>document.querySelector(`[name="pd_${i}_${d}"]`)?.checked);
     if(dias.length)p.dias=dias;else delete p.dias;
     p.minLavados=num(g('pml_'+i))||0;
+    p.minVehiculos=num(g('pmv_'+i))||0;
+    const sw=String(g('psw_'+i)||'').split(',').map(normWa).filter(Boolean);
+    if(sw.length)p.soloWa=sw;else delete p.soloWa;
   });
   if(db){try{await db.doc('config/main').set(C);toast('Promociones guardadas')}catch(e){writeErr(e)}}else{S.config=C;render();toast('Promociones guardadas (demo)')}
 }
@@ -1168,6 +1222,7 @@ function vAjustes(){
     <div style="margin-top:12px"><label class="f">Dirección</label><input class="i" name="direccion" value="${esc(C.direccion)}"></div>
     <div style="margin-top:12px"><label class="f">Lavadores (separados por coma)</label><input class="i" name="lavadores" value="${esc(C.lavadores.join(', '))}"></div>
     <div style="margin-top:12px"><label class="f">Clientes a crédito (separados por coma)</label><input class="i" name="clientesCredito" value="${esc(C.clientesCredito.join(', '))}"></div>
+    <div style="margin-top:12px"><label class="f">Ítems del checklist de recepción (separados por coma)</label><input class="i" name="checklistItems" value="${esc((C.checklistItems||[]).join(', '))}"></div>
    </div>
   <div class="card"><h2>Gastos fijos mensuales</h2><div class="sub">Se suman solos al Resumen mensual de cada mes. No los cargues también en la caja del día, porque se contarían dos veces. Dejá vacío lo que no sea fijo.</div>
    <div class="fg" style="margin-top:12px">${['Alquiler','Inversión de compra (Llave) a 5 años','Tigo','Alarma','Sistema','Asistencia informática','CM','Salario administrador','Salario Directorio'].map(cat=>`<div><label class="f">${esc(cat)}</label><input class="i" name="fj_${esc(cat)}" data-gs inputmode="numeric" value="${numG((C.fijos||{})[cat])?miles(numG(C.fijos[cat])):''}"></div>`).join('')}</div></div>
@@ -1190,6 +1245,7 @@ async function guardarAjustes(){
   (C.nivelesSuciedad||[]).forEach((n,i)=>{n.n=(g('ns_n_'+i)||n.n).trim();n.recargo=num(g('ns_r_'+i))});
   C.whatsappLocal=g('whatsappLocal').trim();C.transfAlias=g('transfAlias').trim();C.transfTitular=g('transfTitular').trim();C.direccion=g('direccion').trim();
   C.lavadores=g('lavadores').split(',').map(x=>x.trim()).filter(Boolean);C.clientesCredito=g('clientesCredito').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+  C.checklistItems=(g('checklistItems')||'').split(',').map(x=>x.trim()).filter(Boolean);
   if(db){try{await db.doc('config/main').set(C);toast('Ajustes guardados')}catch(e){writeErr(e)}}else{S.config=C;render();toast('Ajustes guardados (demo)')}
 }
 
@@ -1280,6 +1336,7 @@ document.addEventListener('click',async e=>{
   case 'cancelar':await patch('reservas',id,{estado:'cancelado',canceladoPor:'local'});break;
   case 'reactivar':await patch('reservas',id,{estado:'reservado'});break;
   case 'cobrar':mCobrar(id);break;
+  case 'checklist':mChecklist(id);break;
   case 'm-forma':M.cobrar.forma=v;drawCobrar();break;
   case 'm-cerrar':modal('');break;
   case 'm-cobrar-ok':{
@@ -1301,6 +1358,12 @@ document.addEventListener('click',async e=>{
     const doc={codigo:codigo(),fecha:U.l.fecha,hora:U.l.fecha===hoy()?now.getHours():cfg().apertura,min:s.min,veh:w.veh,srv:s.id,servicio:s.n,precio:precio(s,w.veh,U.l.fecha),descuento:0,cupon:'',total:precio(s,w.veh,U.l.fecha),nombre:w.nombre.trim(),wa:waOk(w.wa)?normWa(w.wa):'',chapa:chapaN(w.chapa),obs:'',estado:'espera',origen:'local',creado:Date.now(),llegada:Date.now(),waDueno:w.otroTrae&&waOk(w.waDueno)?normWa(w.waDueno):''};
     if(w.box)doc.box=w.box;if(w.lavadores.length)doc.lavadores=w.lavadores.slice();
     await put('reservas',idn,doc);modal('');toast('Vehículo agregado a la espera');break}
+  case 'chk-foto-del':{M.chk.fotos.splice(Number(v),1);drawChecklist();break}
+  case 'chk-ok':{
+    const m=M.chk,C=cfg();
+    const marcados={};C.checklistItems.forEach((it,i)=>{if(m.items['i'+i])marcados['i'+i]=true});
+    const checklist={items:marcados,obs:(document.querySelector('[data-in="M.chk.obs"]')||{value:m.obs}).value||'',fotos:m.fotos.slice(),hecho:Date.now(),por:miEmail()};
+    await patch('reservas',m.id,{checklist});modal('');toast('Checklist guardado');break}
   case 'add-mov':{
     const n=U.l.mov,monto=Number(String(n.monto).replace(/\D/g,''))||0;
     if(!monto){toast('Poné el monto');break}
