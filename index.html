@@ -163,7 +163,7 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
 
 /* ---------- configuración por defecto (editable en Local > Ajustes) ---------- */
 const DEF={
-  boxes:3,apertura:7,cierre:18,diasCerrado:[0],whatsappLocal:'0974758701',transfAlias:'RUC 80105432-0',transfTitular:'GRUPO BRIO S.A.',pozoPct:40,ipsSemanal:65250,ivaPct:10,comAdmPct:2,comAdmMeta:12000000,promoDias:[2,3,4],fijos:{'Alquiler':5000000,'Inversión de compra (Llave) a 5 años':1800000},
+  boxes:3,apertura:7,cierre:18,recepcionDesde:'06:40',diasCerrado:[0],whatsappLocal:'0974758701',transfAlias:'RUC 80105432-0',transfTitular:'GRUPO BRIO S.A.',pozoPct:40,ipsSemanal:65250,ivaPct:10,comAdmPct:2,comAdmMeta:12000000,promoDias:[2,3,4],fijos:{'Alquiler':5000000,'Inversión de compra (Llave) a 5 años':1800000},
   direccion:'R.I. 18 Pitiantuta y Rafael Barret, Asunción',
   vehiculos:[{id:'auto',n:'Auto',d:'Sedán / Hatchback'},{id:'suv',n:'SUV',d:'Cerrada / 3 hileras'},{id:'cam',n:'Camioneta',d:'Pick-up / 4×4'}],
   servicios:[
@@ -350,16 +350,18 @@ function vReservar(){
   const promos=C.promos.filter(p=>p.activo);
   return `
   <section class="hero">
-    <div><img src="${LOGO}" alt="Lavadero RI18" style="height:110px;width:auto;display:block;margin-bottom:10px"><span class="pill"><i class="dot" style="background:${abierto?'var(--green)':'#94a3b8'}"></i>${abierto?ba.libres+' de '+C.boxes+' boxes libres ahora':'Cerrado ahora'} · Horario ${hh(C.apertura)} a ${hh(C.cierre)}</span>
+    <div><img src="${LOGO}" alt="Lavadero RI18" style="height:110px;width:auto;display:block;margin-bottom:10px"><span class="pill"><i class="dot" style="background:${abierto?'var(--green)':'#94a3b8'}"></i>${abierto?ba.libres+' de '+C.boxes+' boxes libres ahora':'Cerrado ahora'} · Horario ${hh(C.apertura)} a ${hh(C.cierre)}${C.recepcionDesde?' *':''}</span>
     <h1>Tu vehículo impecable, <span>sin hacer filas.</span></h1>
-    <p>Reservá tu turno en segundos y pagá recién al retirar. Te avisamos por WhatsApp cuando esté listo.</p></div>
+    <p>Reservá tu turno en segundos y pagá recién al retirar. Te avisamos por WhatsApp cuando esté listo.</p>
+    ${C.recepcionDesde?`<p class="sub" style="margin-top:4px">* Ya recibimos vehículos desde las ${esc(C.recepcionDesde)}</p>`:''}</div>
     <div class="boxes">${ba.out.map(x=>`<div class="bx ${x.r?'busy':'free'}"><b>Box ${x.b}</b><span>${x.r?'Ocupado':'Libre'}</span></div>`).join('')}</div>
   </section>
   ${promos.length?`<div class="card"><h2>⭐ Promociones vigentes</h2><div class="promos">${promos.map(p=>`<div class="promo"><span class="p">${p.pct}% OFF</span><code>${esc(p.code)}</code><div class="t">${esc(p.t)}</div><div class="c">${esc(promoCond(p))}</div><button data-act="usar-cupon" data-v="${esc(p.code)}">Usar este cupón →</button></div>`).join('')}</div></div>`:''}
   <div class="grid2">
    <div>
     <div class="card"><div class="step"><div class="num">1</div><div><h2>Tipo de vehículo</h2><div class="sub">El precio se ajusta solo según el porte</div></div></div>
-     <div class="opts o3">${C.vehiculos.map(v=>`<button class="opt ${r.veh===v.id?'sel':''}" data-act="veh" data-v="${v.id}"><div class="t">${esc(v.n)}</div><div class="d">${esc(v.d)}</div></button>`).join('')}</div></div>
+     <div class="opts o3">${C.vehiculos.map(v=>`<button class="opt ${r.veh===v.id?'sel':''}" data-act="veh" data-v="${v.id}"><div class="t">${esc(v.n)}</div><div class="d">${esc(v.d)}</div></button>`).join('')}</div>
+     ${r.veh==='cam'?'<div class="note" style="margin-top:10px">🚙 En camionetas, el precio del lavado completo puede variar según el nivel de barro o suciedad. Cualquier ajuste se conversa en el local antes de empezar.</div>':''}</div>
     <div class="card"><div class="step"><div class="num">2</div><div><h2>Servicio</h2><div class="sub">Precios en guaraníes para <b>${esc(vehById(r.veh).n)}</b></div>${(cfg().promoDias||[]).length?(diaPromo(r.fecha)?`<div class="tag" style="background:#fef3c7;color:#92400e;margin-top:6px;display:inline-block">🔥 El ${esc(fLarga(r.fecha))} rigen los precios promo</div>`:`<div class="tag" style="background:#fef3c7;color:#92400e;margin-top:6px;display:inline-block">Precios promo solo los ${esc(diasPromoTxt())}: elegí uno de esos días en el paso 3</div>`):''}</div></div>
      <div class="opts o2">${srvVisibles().map(s=>`<button class="opt ${r.srv===s.id?'sel':''}" data-act="srv" data-v="${s.id}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(s.n)}</span><span class="tag">⏱ ${durTxt(s.min)}</span></div><div class="d">${esc(s.d)}</div><div class="row"><span>${enPromo(s,r.veh,r.fecha)?`<span style="text-decoration:line-through;color:#94a3b8;font-size:13px;margin-right:6px">${gs(s.p[r.veh])}</span><span class="price" style="color:#d97706">${gs(precio(s,r.veh,r.fecha))}</span> <span class="tag" style="background:#fef3c7;color:#92400e">PROMO</span>`:`<span class="price">${gs(precio(s,r.veh,r.fecha))}</span>${tienePromo(s,r.veh)?`<br><span class="tag" style="background:#fef3c7;color:#92400e">Promo ${gs(s.pp[r.veh])} los ${esc(diasPromoTxt())}</span>`:''}`}</span><span class="${r.srv===s.id?'g':''}" style="font-size:13px;font-weight:700">${r.srv===s.id?'✓ Elegido':'Elegir'}</span></div></button>`).join('')}</div></div>
     <div class="card"><div class="step" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:12px"><div class="num">3</div><div><h2>Día y hora</h2><div class="sub">Disponibilidad real según las reservas ya tomadas y la duración del servicio</div></div></div>
@@ -430,6 +432,7 @@ function vHecho(){
    <img src="${LOGO}" alt="Lavadero RI18" style="height:90px;width:auto"><h2>✅ ¡Turno reservado!</h2><div class="sub">Guardá este código: con él y tu WhatsApp podés ver o cancelar la reserva en "Mis reservas"</div>
    <div class="code">${esc(x.codigo)}</div>
    <p><b>${fLarga(x.fecha)} a las ${hh(x.hora)}</b><br>${esc(vehById(x.veh).n)} · ${esc(x.servicio)} · <span class="chapa">${esc(x.chapa)}</span><br>Total a pagar al retirar: <b>${gs(x.total)}</b></p>
+   <div class="sub" style="margin-top:-4px;margin-bottom:10px">⏱ Tenés 10 minutos de tolerancia desde la hora reservada. Pasado ese tiempo, el turno puede liberarse.</div>
    <div style="max-width:420px;margin:0 auto 14px">${vTransf(false)}<div class="sub" style="margin-top:6px">Pagás al retirar el vehículo, en efectivo o por transferencia.</div></div>
    ${C.whatsappLocal?`<p><a class="btn green" style="text-decoration:none;display:inline-block" href="${waLink(C.whatsappLocal,msg)}" target="_blank">Avisar mi reserva por WhatsApp</a><br><span class="sub">WhatsApp del local: ${esc(C.whatsappLocal)}</span></p>`:''}
    <button class="btn ghost" data-act="nueva">Hacer otra reserva</button></div>`;
@@ -444,6 +447,7 @@ function vMis(){
     else res=`<div class="sum" style="margin-top:6px"><h3>Reserva ${esc(x.codigo)} ${estadoTxt(x.estado).replace('#0891b2','#67e8f9')}</h3>
       <div class="ln">Día y hora <b>${fLarga(x.fecha)} · ${hh(x.hora)}</b></div><div class="ln">Vehículo <b>${esc(vehById(x.veh).n)} · <span class="chapa" style="color:#0f172a">${esc(x.chapa)}</span></b></div>
       <div class="ln">Servicio <b>${esc(x.servicio)}</b></div><hr><div class="tot"><span>Total al retirar</span><span>${gs(x.total)}</span></div>
+      ${x.estado==='reservado'?'<div class="sub" style="margin-top:6px">⏱ Tenés 10 minutos de tolerancia desde la hora reservada.</div>':''}
       ${['reservado','espera','en_lavado','listo'].includes(x.estado)?vTransf(true):''}
       ${x.estado==='reservado'&&x.fecha>=hoy()?`<button class="btn red" style="margin-top:14px;width:100%" data-act="cli-cancelar" data-id="${esc(x.id)}">Cancelar esta reserva</button>`:''}</div>`;
   }
@@ -1089,6 +1093,7 @@ function vAjustes(){
   return `<div class="card"><div class="bar" style="justify-content:space-between"><h2>Servicios y precios</h2><button class="btn ghost sm" data-act="add-srv">+ Agregar servicio</button></div>
    <div class="bar" style="margin:8px 0"><b style="font-size:14px">Días con precio promo:</b>${[1,2,3,4,5,6,0].map(d=>`<label style="font-size:14px"><input type="checkbox" name="pd_${d}" ${(C.promoDias||[]).includes(d)?'checked':''}> ${DIAS[d]}</label>`).join('')}</div>
    <div class="sub">Precio normal y precio promo por vehículo. Si "Promo activa" está marcado y hay precio promo, el cliente ve el normal tachado y paga el promo. Destildá "Mostrar" para esconder un servicio sin borrarlo.</div>
+   ${(C.preciosLog||[]).length?`<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">📋 Historial de cambios de precio (${C.preciosLog.length})</summary><div style="margin-top:6px;max-height:220px;overflow:auto">${C.preciosLog.slice().reverse().slice(0,10).map(l=>`<div class="sub" style="margin-top:6px;padding-top:6px;border-top:1px solid #eee"><b>${new Date(l.ts).toLocaleString('es-PY')}</b> · ${esc(nombreDe(l.por)||l.por||'—')}<br>${l.cambios.map(esc).join('<br>')}</div>`).join('')}</div></details>`:''}
    <div style="overflow-x:auto"><table style="margin-top:10px;min-width:1050px"><tr><th>Mostrar</th><th>Servicio</th><th>Min.</th>${C.vehiculos.map(v=>`<th class="n">${esc(v.n)}<br><span style="font-weight:500">normal / promo</span></th>`).join('')}<th>Promo activa</th></tr>
    ${C.servicios.map(s=>`<tr style="${s.oculto?'opacity:.5':''}"><td><input type="checkbox" name="so_${s.id}" ${s.oculto?'':'checked'}></td>
     <td><input class="i" style="min-width:200px;font-weight:600" name="sn_${s.id}" value="${esc(s.n)}"><input class="i" style="margin-top:4px;font-size:12px" name="sd_${s.id}" value="${esc(s.d||'')}" placeholder="Descripción"></td>
@@ -1106,6 +1111,7 @@ function vAjustes(){
      <div><label class="f">Comisión administradora (%)</label><input class="i" name="comAdmPct" value="${C.comAdmPct||0}"></div><div><label class="f">Meta semanal para comisión (Gs.)</label><input class="i" name="comAdmMeta" data-gs inputmode="numeric" value="${miles(C.comAdmMeta||0)}"></div>
      <div><label class="f">Abre (hora)</label><input class="i" name="apertura" value="${C.apertura}"></div>
      <div><label class="f">Cierra (hora)</label><input class="i" name="cierre" value="${C.cierre}"></div>
+     <div><label class="f">Recepción de vehículos desde (opcional, ej. 06:40)</label><input class="i" name="recepcionDesde" value="${esc(C.recepcionDesde||'')}" placeholder="Ej. 06:40"></div>
     </div>
     <div style="margin-top:12px"><label class="f">Días que NO abre</label><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="dc_${d}" ${(C.diasCerrado||[]).includes(d)?'checked':''}> ${DIAS[d]}</label>`).join('')}</div></div>
     <div style="margin-top:12px"><label class="f">WhatsApp del lavadero (para que los clientes manden su comprobante)</label><input class="i" name="whatsappLocal" value="${esc(C.whatsappLocal)}" placeholder="0981 …"></div>
@@ -1120,10 +1126,18 @@ function vAjustes(){
 }
 async function guardarAjustes(){
   const C=JSON.parse(JSON.stringify(cfg())),g=n=>{const e=document.querySelector(`[name="${n}"]`);return e?(e.type==='checkbox'?e.checked:e.value):null},num=v=>Number(String(v).replace(/\D/g,''))||0;
-  C.servicios.forEach(s=>{s.min=num(g('min_'+s.id))||s.min;s.n=(g('sn_'+s.id)||s.n).trim();s.d=(g('sd_'+s.id)||'').trim();s.oculto=!g('so_'+s.id);s.promo=!!g('spa_'+s.id);s.pp=s.pp||{};C.vehiculos.forEach(v=>{s.p[v.id]=num(g(`p_${s.id}_${v.id}`));s.pp[v.id]=num(g(`sp_${s.id}_${v.id}`))})});
+  const cambiosPrecio=[];
+  C.servicios.forEach(s=>{s.min=num(g('min_'+s.id))||s.min;s.n=(g('sn_'+s.id)||s.n).trim();s.d=(g('sd_'+s.id)||'').trim();s.oculto=!g('so_'+s.id);s.promo=!!g('spa_'+s.id);s.pp=s.pp||{};C.vehiculos.forEach(v=>{
+    const np=num(g(`p_${s.id}_${v.id}`)),nsp=num(g(`sp_${s.id}_${v.id}`));
+    if(np!==Number(s.p[v.id]||0))cambiosPrecio.push(`${s.n} (${v.n}): ${miles(s.p[v.id]||0)} → ${miles(np)}`);
+    if(nsp!==Number((s.pp||{})[v.id]||0))cambiosPrecio.push(`${s.n} (${v.n}) promo: ${miles((s.pp||{})[v.id]||0)} → ${miles(nsp)}`);
+    s.p[v.id]=np;s.pp[v.id]=nsp;
+  })});
+  if(cambiosPrecio.length){C.preciosLog=(C.preciosLog||[]).concat([{ts:Date.now(),por:miEmail(),cambios:cambiosPrecio}]).slice(-30)}
   C.promos.forEach((p,i)=>{p.activo=g('pa_'+i);p.code=String(g('pc_'+i)).toUpperCase().trim()||p.code;p.t=g('pt_'+i);p.pct=Math.min(100,num(g('pp_'+i)))});
   C.boxes=Math.max(1,Math.min(10,num(g('boxes'))));C.pozoPct=Math.min(100,num(g('pozoPct')));C.ipsSemanal=num(g('ipsSemanal'));C.ivaPct=Math.min(100,num(g('ivaPct')));C.promoDias=[0,1,2,3,4,5,6].filter(d=>g('pd_'+d));C.fijos={};['Alquiler','Inversión de compra (Llave) a 5 años','Tigo','Alarma','Sistema','Asistencia informática','CM','Salario administrador','Salario Directorio'].forEach(cat=>{const v=num(g('fj_'+cat));if(v)C.fijos[cat]=v});C.comAdmPct=Math.min(100,num(g('comAdmPct')));C.comAdmMeta=num(g('comAdmMeta'));
   C.apertura=Math.min(23,num(g('apertura')));C.diasCerrado=[0,1,2,3,4,5,6].filter(d=>g('dc_'+d));C.cierre=Math.max(C.apertura+1,Math.min(24,num(g('cierre'))));
+  C.recepcionDesde=(g('recepcionDesde')||'').trim();
   C.whatsappLocal=g('whatsappLocal').trim();C.transfAlias=g('transfAlias').trim();C.transfTitular=g('transfTitular').trim();C.direccion=g('direccion').trim();
   C.lavadores=g('lavadores').split(',').map(x=>x.trim()).filter(Boolean);C.clientesCredito=g('clientesCredito').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
   if(db){try{await db.doc('config/main').set(C);toast('Ajustes guardados')}catch(e){writeErr(e)}}else{S.config=C;render();toast('Ajustes guardados (demo)')}
@@ -1160,6 +1174,14 @@ document.addEventListener('change',e=>{
     if(t.dataset.in==='r.fecha'&&!t.value){U.r.fecha=hoy()}
     if(t.dataset.in==='r.fecha'){U.r.hora=null;subOcup(U.r.fecha)}
     if(t.dataset.in.startsWith('M.cobrar'))return;
+    if(t.dataset.in==='M.w.chapa'){
+      const ch=chapaN(t.value);
+      if(ch.length>=5&&!M.w.nombre&&!M.w.wa){
+        const prev=list('reservas').filter(x=>chapaN(x.chapa)===ch&&(x.nombre||x.wa)).sort((a,b)=>(b.creado||0)-(a.creado||0))[0];
+        if(prev){M.w.nombre=prev.nombre||M.w.nombre;M.w.wa=prev.wa||M.w.wa;toast('Datos de '+(prev.nombre||'cliente')+' cargados')}
+      }
+      return drawWalkin();
+    }
     if(t.dataset.in.startsWith('M.w'))return drawWalkin();
     return render();
   }
