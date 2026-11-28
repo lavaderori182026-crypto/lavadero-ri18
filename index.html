@@ -639,13 +639,95 @@ function drawChecklist(){
    <div style="margin-top:12px"><label class="f">Otras observaciones</label><textarea class="i" data-in="M.chk.obs" rows="3" placeholder="Ej. falta tapa de llanta trasera derecha">${esc(m.obs)}</textarea></div>
    <div style="margin-top:12px"><label class="f">Fotos (opcional, hasta 4)</label><input type="file" accept="image/*" multiple id="chkFile">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${m.fotos.map((f,i)=>`<div style="position:relative"><img src="${f}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #ddd"><button data-act="chk-foto-del" data-v="${i}" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#dc2626;color:#fff;border:none;font-size:12px;cursor:pointer">✕</button></div>`).join('')}</div></div>
-   <div class="bar" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="m-cerrar">Cerrar</button><button class="btn" data-act="chk-ok">Guardar checklist</button></div>`);
+   <div class="bar" style="margin-top:16px;justify-content:space-between;flex-wrap:wrap;gap:8px">
+     <button class="btn ghost" data-act="chk-enviar" ${waOk(r.wa)?'':'disabled style="opacity:.4"'} title="${waOk(r.wa)?'':'No hay WhatsApp cargado para este cliente'}">📤 Enviar al cliente</button>
+     <div style="display:flex;gap:8px"><button class="btn ghost" data-act="m-cerrar">Cerrar</button><button class="btn" data-act="chk-ok">Guardar checklist</button></div>
+   </div>`);
   const inp=document.getElementById('chkFile');
   if(inp)inp.onchange=async e=>{
     const files=Array.from(e.target.files||[]).slice(0,4-m.fotos.length);
     for(const f of files){try{m.fotos.push(await comprimirFoto(f))}catch(err){}}
     drawChecklist();
   };
+}
+function imgChecklistBlob(r,checklist){
+  const C=cfg();
+  return new Promise(async resolve=>{
+    const items=C.checklistItems.filter((it,i)=>checklist.items['i'+i]);
+    const obs=(checklist.obs||'').trim();
+    const fotos=checklist.fotos||[];
+    const imgs=(await Promise.all(fotos.map(src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})))).filter(Boolean);
+    const W=760,padX=28,lineH=26,thumb=140,gap=14;
+    const mctx=document.createElement('canvas').getContext('2d');
+    mctx.font='15px Arial';
+    const wrapText=text=>{const words=text.split(' ');const lines=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(mctx.measureText(t).width>W-padX*2&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines};
+    const obsLines=obs?wrapText(obs):[];
+    const fotoRows=Math.ceil(imgs.length/3);
+    let H=150;
+    H+=30+34;
+    H+=Math.max(items.length,1)*lineH+10;
+    if(obs)H+=30+obsLines.length*22;
+    if(imgs.length)H+=34+fotoRows*(thumb+gap);
+    H+=70;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,110);
+    ctx.fillStyle='#ffffff';ctx.font='bold 26px Arial';ctx.fillText('LAVADERO RI18',padX,48);
+    ctx.font='15px Arial';ctx.fillStyle='#94a3b8';ctx.fillText('Estado de recepción del vehículo',padX,74);
+    ctx.fillStyle='#22d3ee';ctx.font='bold 20px Arial';ctx.fillText(r.chapa||'',padX,100);
+    let y=140;
+    const fecha=new Date(checklist.hecho||Date.now());
+    const fstr=fecha.toLocaleDateString('es-PY')+' '+String(fecha.getHours()).padStart(2,'0')+':'+String(fecha.getMinutes()).padStart(2,'0');
+    ctx.fillStyle='#0f172a';ctx.font='14px Arial';ctx.fillText('Recibido: '+fstr,padX,y);
+    y+=34;
+    ctx.font='bold 16px Arial';ctx.fillText('Lo que el vehículo ya tenía al llegar:',padX,y);
+    ctx.font='15px Arial';
+    if(items.length){items.forEach(it=>{y+=lineH;ctx.fillStyle='#b45309';ctx.fillText('⚠ '+it,padX+6,y)})}
+    else{y+=lineH;ctx.fillStyle='#15803d';ctx.fillText('✓ Sin daños visibles marcados',padX+6,y)}
+    ctx.fillStyle='#0f172a';
+    if(obs){y+=30;ctx.font='bold 15px Arial';ctx.fillText('Observaciones:',padX,y);ctx.font='15px Arial';obsLines.forEach(l=>{y+=22;ctx.fillText(l,padX,y)})}
+    if(imgs.length){
+      y+=34;ctx.font='bold 15px Arial';ctx.fillText('Fotos:',padX,y);y+=14;
+      imgs.forEach((im,i)=>{
+        const col=i%3,row=Math.floor(i/3),x=padX+col*(thumb+gap),yy=y+row*(thumb+gap);
+        const s=Math.max(thumb/im.width,thumb/im.height),sw=thumb/s,sh=thumb/s,sx=(im.width-sw)/2,sy=(im.height-sh)/2;
+        ctx.drawImage(im,sx,sy,sw,sh,x,yy,thumb,thumb);
+      });
+    }
+    ctx.fillStyle='#64748b';ctx.font='13px Arial';ctx.fillText('Lavadero RI18 · R.I. 18 Pitiantuta y Rafael Barret, Asunción',padX,H-24);
+    cv.toBlob(b=>resolve(b),'image/png',0.95);
+  });
+}
+async function enviarChecklistCliente(id){
+  const r=S.reservas[id];
+  if(!r||!waOk(r.wa)){toast('No hay WhatsApp cargado para este cliente');return}
+  const m=M.chk,C=cfg();
+  const marcados={};C.checklistItems.forEach((it,i)=>{if(m.items['i'+i])marcados['i'+i]=true});
+  const checklist={items:marcados,obs:(document.querySelector('[data-in="M.chk.obs"]')||{value:m.obs}).value||'',fotos:m.fotos.slice(),hecho:Date.now(),por:miEmail()};
+  await patch('reservas',id,{checklist});r.checklist=checklist;
+  toast('Generando imagen…');
+  const blob=await imgChecklistBlob(r,checklist);
+  const ahora=new Date();
+  const msg=`Hola! 👋 Así recibimos tu vehículo *${r.chapa}* hoy ${fLarga(hoy())} a las ${String(ahora.getHours()).padStart(2,'0')}:${String(ahora.getMinutes()).padStart(2,'0')}hs. Mirá la imagen adjunta con el estado de recepción.\n\nSi no recibimos respuesta en los próximos 10 minutos, entendemos que estás de acuerdo con este estado de recepción.\n\n- Lavadero RI18`;
+  let compartido=false;
+  if(navigator.canShare){
+    try{
+      const file=new File([blob],'checklist-'+r.chapa+'.png',{type:'image/png'});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],text:msg,title:'Checklist de recepción'});
+        compartido=true;
+      }
+    }catch(err){if(err&&err.name==='AbortError')return}
+  }
+  if(!compartido){
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='checklist-'+r.chapa+'.png';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    window.open(waLink(r.wa,msg),'_blank');
+    toast('Se descargó la imagen: adjuntala en el chat de WhatsApp que se abrió');
+  }
+  modal('');
 }
 function comprimirFoto(file){
   return new Promise((res,rej)=>{
@@ -1372,6 +1454,7 @@ document.addEventListener('click',async e=>{
     const marcados={};C.checklistItems.forEach((it,i)=>{if(m.items['i'+i])marcados['i'+i]=true});
     const checklist={items:marcados,obs:(document.querySelector('[data-in="M.chk.obs"]')||{value:m.obs}).value||'',fotos:m.fotos.slice(),hecho:Date.now(),por:miEmail()};
     await patch('reservas',m.id,{checklist});modal('');toast('Checklist guardado');break}
+  case 'chk-enviar':await enviarChecklistCliente(M.chk.id);break;
   case 'add-mov':{
     const n=U.l.mov,monto=Number(String(n.monto).replace(/\D/g,''))||0;
     if(!monto){toast('Poné el monto');break}
