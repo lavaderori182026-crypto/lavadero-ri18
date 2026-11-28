@@ -163,21 +163,22 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
 
 /* ---------- configuración por defecto (editable en Local > Ajustes) ---------- */
 const DEF={
-  boxes:3,apertura:7,cierre:18,recepcionDesde:'06:40',diasCerrado:[0],whatsappLocal:'0974758701',transfAlias:'RUC 80105432-0',transfTitular:'GRUPO BRIO S.A.',pozoPct:40,ipsSemanal:65250,ivaPct:10,comAdmPct:2,comAdmMeta:12000000,promoDias:[2,3,4],fijos:{'Alquiler':5000000,'Inversión de compra (Llave) a 5 años':1800000},
+  boxes:3,apertura:7,cierre:18,recepcionDesde:'06:40',diasCerrado:[0],
+  nivelesSuciedad:[{id:'n1',n:'Nivel 1 (Barro moderado)',recargo:0},{id:'n2',n:'Nivel 2 (Barro severo)',recargo:0}],whatsappLocal:'0974758701',transfAlias:'RUC 80105432-0',transfTitular:'GRUPO BRIO S.A.',pozoPct:40,ipsSemanal:65250,ivaPct:10,comAdmPct:2,comAdmMeta:12000000,promoDias:[2,3,4],fijos:{'Alquiler':5000000,'Inversión de compra (Llave) a 5 años':1800000},
   direccion:'R.I. 18 Pitiantuta y Rafael Barret, Asunción',
   vehiculos:[{id:'auto',n:'Auto',d:'Sedán / Hatchback'},{id:'suv',n:'SUV',d:'Cerrada / 3 hileras'},{id:'cam',n:'Camioneta',d:'Pick-up / 4×4'}],
   servicios:[
-    {id:'ducha',n:'Ducha y Aspirado',d:'Lavado exterior con shampoo neutro, secado a microfibra y aspirado interior.',min:45,p:{auto:60000,suv:70000,cam:80000}},
-    {id:'smotor',n:'Lavado menos Motor',d:'Carrocería, pasarruedas, llantas, interiores y tablero.',min:60,p:{auto:70000,suv:80000,cam:90000}},
-    {id:'completo',n:'Lavado Completo',d:'Carrocería, chasis, motor desengrasado, interior y cera.',min:90,p:{auto:90000,suv:100000,cam:110000}},
-    {id:'duchaenc',n:'Ducha Aspirado + Encerado',d:'Ducha y aspirado con encerado de carrocería para brillo y protección.',min:60,p:{auto:120000,suv:140000,cam:160000},pp:{auto:100000,suv:120000,cam:140000},promo:true},
-    {id:'completoenc',n:'Lavado Completo + Encerado',d:'Lavado completo (carrocería, chasis, motor e interior) con encerado.',min:120,p:{auto:160000,suv:180000,cam:200000},pp:{auto:120000,suv:140000,cam:170000},promo:true},
-    {id:'tapiz',n:'Limpieza de Tapizados',d:'Lavado e higienización profunda de asientos, techo y alfombras.',min:180,p:{auto:350000,suv:450000,cam:550000},pp:{auto:280000,suv:380000,cam:400000},promo:true},
-    {id:'faros',n:'Pulida de Faros',d:'Restauración de faros opacos o amarillentos para mejor luz y aspecto.',min:60,p:{auto:50000,suv:80000,cam:100000},pp:{auto:40000,suv:60000,cam:75000},promo:true},
-    {id:'descont',n:'Descontaminación de Pintura',d:'Retira partículas adheridas a la pintura y deja la superficie lisa.',min:60,p:{auto:30000,suv:40000,cam:50000},pp:{auto:20000,suv:30000,cam:40000},promo:true},
-    {id:'lluvia',n:'Lluvia Ácida',d:'Eliminación de manchas de lluvia ácida y sarro en carrocería y vidrios.',min:120,p:{auto:150000,suv:200000,cam:250000},pp:{auto:120000,suv:160000,cam:200000},promo:true},
-    {id:'detallado',n:'Detallado Completo',d:'Descontaminado de pintura, plásticos, ductos y detalle interior.',min:240,p:{auto:350000,suv:400000,cam:450000}},
-    {id:'pulido',n:'Pulido y Encerado',d:'Corrección de microrrayas, brillo en 3 pasos y sellado protector.',min:240,p:{auto:300000,suv:350000,cam:400000}}
+    {id:'ducha',cat:'basico',n:'Ducha y Aspirado',d:'Lavado exterior con shampoo neutro, secado a microfibra y aspirado interior.',min:45,p:{auto:60000,suv:70000,cam:80000}},
+    {id:'smotor',cat:'basico',n:'Lavado menos Motor',d:'Carrocería, pasarruedas, llantas, interiores y tablero.',min:60,p:{auto:70000,suv:80000,cam:90000}},
+    {id:'completo',cat:'basico',n:'Lavado Completo',d:'Carrocería, chasis, motor desengrasado, interior y cera.',min:90,p:{auto:90000,suv:100000,cam:110000}},
+    {id:'duchaenc',cat:'basico',n:'Ducha Aspirado + Encerado',d:'Ducha y aspirado con encerado de carrocería para brillo y protección.',min:60,p:{auto:120000,suv:140000,cam:160000},pp:{auto:100000,suv:120000,cam:140000},promo:true},
+    {id:'completoenc',cat:'basico',n:'Lavado Completo + Encerado',d:'Lavado completo (carrocería, chasis, motor e interior) con encerado.',min:120,p:{auto:160000,suv:180000,cam:200000},pp:{auto:120000,suv:140000,cam:170000},promo:true},
+    {id:'tapiz',cat:'especializado',n:'Limpieza de Tapizados',d:'Lavado e higienización profunda de asientos, techo y alfombras.',min:180,p:{auto:350000,suv:450000,cam:550000},pp:{auto:280000,suv:380000,cam:400000},promo:true},
+    {id:'faros',cat:'adicional',n:'Pulida de Faros',d:'Restauración de faros opacos o amarillentos para mejor luz y aspecto.',min:60,p:{auto:50000,suv:80000,cam:100000},pp:{auto:40000,suv:60000,cam:75000},promo:true},
+    {id:'descont',cat:'adicional',n:'Descontaminación de Pintura',d:'Retira partículas adheridas a la pintura y deja la superficie lisa.',min:60,p:{auto:30000,suv:40000,cam:50000},pp:{auto:20000,suv:30000,cam:40000},promo:true},
+    {id:'lluvia',cat:'adicional',n:'Lluvia Ácida',d:'Eliminación de manchas de lluvia ácida y sarro en carrocería y vidrios.',min:120,p:{auto:150000,suv:200000,cam:250000},pp:{auto:120000,suv:160000,cam:200000},promo:true},
+    {id:'detallado',cat:'especializado',n:'Detallado Completo',d:'Descontaminado de pintura, plásticos, ductos y detalle interior.',min:240,p:{auto:350000,suv:400000,cam:450000}},
+    {id:'pulido',cat:'especializado',n:'Pulido y Encerado',d:'Corrección de microrrayas, brillo en 3 pasos y sellado protector.',min:240,p:{auto:300000,suv:350000,cam:400000}}
   ],
   promos:[
     {code:'SUV15',t:'Martes de SUV',pct:15,veh:'suv',dias:[2],activo:true},
@@ -308,15 +309,17 @@ function boxesAhora(){
 }
 
 /* ---------- cupones ---------- */
-function cuponEstado(code,veh,fecha){
+const lavadosDe=wa=>{const w=normWa(wa);if(!w)return 0;return list('reservas').filter(r=>normWa(r.wa)===w&&r.cobro).length};
+function cuponEstado(code,veh,fecha,wa){
   if(!code)return null;
   const p=cfg().promos.find(x=>x.code.toUpperCase()===code.toUpperCase().trim());
   if(!p||!p.activo)return{ok:false,msg:'Cupón inexistente o vencido'};
   if(p.veh&&p.veh!==veh)return{ok:false,msg:'Válido solo para '+vehById(p.veh).n};
   if(p.dias&&p.dias.length&&!p.dias.includes(dow(fecha)))return{ok:false,msg:'Válido solo los '+p.dias.map(d=>DIAS[d]).join(' y ')};
+  if(p.minLavados){const n=lavadosDe(wa);if(n<p.minLavados)return{ok:false,msg:`Cupón de fidelidad: te faltan ${p.minLavados-n} lavado(s) más con este WhatsApp`}}
   return{ok:true,p,msg:p.pct+'% de descuento aplicado'};
 }
-const promoCond=p=>[p.veh?'Solo '+vehById(p.veh).n:'',p.dias&&p.dias.length?p.dias.map(d=>DIAS[d]).join(' y '):'Todos los días'].filter(Boolean).join(' · ');
+const promoCond=p=>[p.veh?'Solo '+vehById(p.veh).n:'',p.dias&&p.dias.length?p.dias.map(d=>DIAS[d]).join(' y '):'Todos los días',p.minLavados?`Desde el lavado N° ${p.minLavados+1}`:''].filter(Boolean).join(' · ');
 
 /* ---------- estado de la interfaz ---------- */
 const U={
@@ -341,7 +344,7 @@ function render(){
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ================= CLIENTE: RESERVAR ================= */
-function precioActual(){const r=U.r,s=srvById(r.srv);const base=precio(s,r.veh,r.fecha);const ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha);const desc=ce&&ce.ok?Math.round(base*ce.p.pct/100):0;return{base,desc,total:base-desc,ce}}
+function precioActual(){const r=U.r,s=srvById(r.srv);const base=precio(s,r.veh,r.fecha);const ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa);const desc=ce&&ce.ok?Math.round(base*ce.p.pct/100):0;return{base,desc,total:base-desc,ce}}
 function vReservar(){
   const C=cfg(),r=U.r;
   if(r.hecho)return vHecho();
@@ -363,7 +366,12 @@ function vReservar(){
      <div class="opts o3">${C.vehiculos.map(v=>`<button class="opt ${r.veh===v.id?'sel':''}" data-act="veh" data-v="${v.id}"><div class="t">${esc(v.n)}</div><div class="d">${esc(v.d)}</div></button>`).join('')}</div>
      ${r.veh==='cam'?'<div class="note" style="margin-top:10px">🚙 En camionetas, el precio del lavado completo puede variar según el nivel de barro o suciedad. Cualquier ajuste se conversa en el local antes de empezar.</div>':''}</div>
     <div class="card"><div class="step"><div class="num">2</div><div><h2>Servicio</h2><div class="sub">Precios en guaraníes para <b>${esc(vehById(r.veh).n)}</b></div>${(cfg().promoDias||[]).length?(diaPromo(r.fecha)?`<div class="tag" style="background:#fef3c7;color:#92400e;margin-top:6px;display:inline-block">🔥 El ${esc(fLarga(r.fecha))} rigen los precios promo</div>`:`<div class="tag" style="background:#fef3c7;color:#92400e;margin-top:6px;display:inline-block">Precios promo solo los ${esc(diasPromoTxt())}: elegí uno de esos días en el paso 3</div>`):''}</div></div>
-     <div class="opts o2">${srvVisibles().map(s=>`<button class="opt ${r.srv===s.id?'sel':''}" data-act="srv" data-v="${s.id}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(s.n)}</span><span class="tag">⏱ ${durTxt(s.min)}</span></div><div class="d">${esc(s.d)}</div><div class="row"><span>${enPromo(s,r.veh,r.fecha)?`<span style="text-decoration:line-through;color:#94a3b8;font-size:13px;margin-right:6px">${gs(s.p[r.veh])}</span><span class="price" style="color:#d97706">${gs(precio(s,r.veh,r.fecha))}</span> <span class="tag" style="background:#fef3c7;color:#92400e">PROMO</span>`:`<span class="price">${gs(precio(s,r.veh,r.fecha))}</span>${tienePromo(s,r.veh)?`<br><span class="tag" style="background:#fef3c7;color:#92400e">Promo ${gs(s.pp[r.veh])} los ${esc(diasPromoTxt())}</span>`:''}`}</span><span class="${r.srv===s.id?'g':''}" style="font-size:13px;font-weight:700">${r.srv===s.id?'✓ Elegido':'Elegir'}</span></div></button>`).join('')}</div></div>
+     ${(()=>{
+       const srvBtn=s=>`<button class="opt ${r.srv===s.id?'sel':''}" data-act="srv" data-v="${s.id}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="t">${esc(s.n)}</span><span class="tag">⏱ ${durTxt(s.min)}</span></div><div class="d">${esc(s.d)}</div><div class="row"><span>${enPromo(s,r.veh,r.fecha)?`<span style="text-decoration:line-through;color:#94a3b8;font-size:13px;margin-right:6px">${gs(s.p[r.veh])}</span><span class="price" style="color:#d97706">${gs(precio(s,r.veh,r.fecha))}</span> <span class="tag" style="background:#fef3c7;color:#92400e">PROMO</span>`:`<span class="price">${gs(precio(s,r.veh,r.fecha))}</span>${tienePromo(s,r.veh)?`<br><span class="tag" style="background:#fef3c7;color:#92400e">Promo ${gs(s.pp[r.veh])} los ${esc(diasPromoTxt())}</span>`:''}`}</span><span class="${r.srv===s.id?'g':''}" style="font-size:13px;font-weight:700">${r.srv===s.id?'✓ Elegido':'Elegir'}</span></div></button>`;
+       const grupos=[['basico','🧽 Servicios básicos'],['adicional','✨ Servicios adicionales'],['especializado','🔧 Servicios especializados']];
+       const vis=srvVisibles();
+       return grupos.map(([cat,tit])=>{const xs=vis.filter(s=>(s.cat||'basico')===cat);if(!xs.length)return'';return `<div style="margin-top:14px"><h3 style="font-size:15px;margin:0 0 8px">${tit}</h3><div class="opts o2">${xs.map(srvBtn).join('')}</div></div>`}).join('');
+     })()}</div></div>
     <div class="card"><div class="step" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:12px"><div class="num">3</div><div><h2>Día y hora</h2><div class="sub">Disponibilidad real según las reservas ya tomadas y la duración del servicio</div></div></div>
       <input type="date" class="i" style="width:auto" data-in="r.fecha" min="${hoy()}" max="${addD(hoy(),30)}" value="${r.fecha}"></div>
      ${vSlots()}</div>
@@ -378,6 +386,7 @@ function vSlots(){
   const C=cfg(),r=U.r,s=srvById(r.srv),need=Math.ceil(s.min/60);
   const esHoy=r.fecha===hoy(),ahora=new Date().getHours()+new Date().getMinutes()/60;
   if((C.diasCerrado||[]).includes(dow(r.fecha))){r.hora=null;return `<div class="note" style="text-align:center;font-size:15px">😴 Los <b>${DIAS[dow(r.fecha)].endsWith('s')?DIAS[dow(r.fecha)]:DIAS[dow(r.fecha)]+'s'}</b> el lavadero está cerrado. Elegí otro día.</div>`}
+  if((C.diasReserva||[]).length&&!C.diasReserva.includes(dow(r.fecha))){r.hora=null;return `<div class="note" style="text-align:center;font-size:15px">🗓 Las reservas online solo se toman los <b>${C.diasReserva.map(d=>DIAS[d]).join(' y ')}</b>. Para otro día, escribinos por WhatsApp.</div>`}
   if(bloqDia(r.fecha)){r.hora=null;return `<div class="note" style="text-align:center;font-size:15px">📅 Ya no quedan reservas disponibles para el <b>${esc(fLarga(r.fecha))}</b>. Elegí otro día.</div>`}
   let out='';
   for(let h=C.apertura;h<C.cierre;h++){
@@ -393,13 +402,15 @@ function vSlots(){
 }
 function errs(){const r=U.r,e={};if(r.nombre.trim().length<3)e.nombre='Escribí tu nombre y apellido';if(!waOk(r.wa))e.wa='Número de celular paraguayo, ej. 0981 555 123';if(chapaN(r.chapa).length<5)e.chapa='Escribí la chapa completa';if(r.hora==null)e.hora=1;return e}
 function vDatos(){
-  const r=U.r,e=r.tried?errs():{},ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha);
+  const r=U.r,e=r.tried?errs():{},ce=cuponEstado(r.cuponAplicado,r.veh,r.fecha,r.wa);
   return `<div class="fg">
    <div><label class="f">Nombre y apellido *</label><input class="i" data-in="r.nombre" value="${esc(r.nombre)}" placeholder="Ej. Carlos Benítez"><div class="err">${e.nombre||''}</div></div>
    <div><label class="f">WhatsApp *</label><input class="i" data-in="r.wa" inputmode="tel" value="${esc(r.wa)}" placeholder="Ej. 0981 555 123"><div class="err">${e.wa||''}</div></div>
    <div><label class="f">Chapa *</label><input class="i" data-in="r.chapa" value="${esc(r.chapa)}" placeholder="Ej. AABC 123" style="text-transform:uppercase;font-family:ui-monospace,monospace"><div class="err">${e.chapa||''}</div></div>
    <div><label class="f">Cupón (opcional)</label><div style="display:flex;gap:8px"><input class="i" data-in="r.cupon" value="${esc(r.cupon)}" placeholder="Ej. RI18VIP" style="text-transform:uppercase"><button class="btn" data-act="aplicar">Aplicar</button></div><div class="err ${ce&&ce.ok?'g':''}">${ce?esc(ce.msg):''}</div></div>
   </div>
+  <div style="margin-top:10px"><label style="font-size:14px"><input type="checkbox" data-chk="r.otroTrae" ${r.otroTrae?'checked':''}> El vehículo lo trae un encargado o chofer (no el dueño)</label></div>
+  ${r.otroTrae?`<div class="fg" style="margin-top:6px"><div><label class="f">WhatsApp del dueño del vehículo (opcional)</label><input class="i" data-in="r.waDueno" inputmode="tel" value="${esc(r.waDueno||'')}" placeholder="Ej. 0981 555 123"></div><div></div></div>`:''}
   <div style="margin-top:6px"><label class="f">Observaciones (opcional)</label><input class="i" data-in="r.obs" value="${esc(r.obs)}" placeholder="Ej. cuidado con las llantas, mancha en asiento trasero…"></div>
   <div class="note"><b>Pagás en el local al retirar,</b> en efectivo o por transferencia (los datos están en el resumen). Si no podés venir, cancelá desde "Mis reservas" para liberar el box.</div>
   <button class="btn big" data-act="confirmar">Confirmar reserva</button>`;
@@ -486,8 +497,8 @@ async function login(){
 }
 function vLocal(v){
   if(!esStaff())return vLogin();
-  const tabs=[['local-agenda','Agenda del día'],['local-caja','Caja del día'],['local-lavadores','Lavadores (semana)'],['local-calendario','Calendario'],['local-resumen','Resumen mensual'],['local-clientes','Clientes'],['local-credito','Clientes a crédito'],['local-ajustes','Precios y ajustes']].concat(esAdmin()?[['local-usuarios','Usuarios']]:[]);
-  const body={'local-caja':vCaja,'local-reporte':vReporte,'local-resumen':vResumenMes,'local-clientes':vClientes,'local-lavadores':vLav,'local-credito':vCred,'local-ajustes':vAjustes,'local-usuarios':vUsuarios,'local-calendario':vCal}[v]||vAgenda;
+  const tabs=[['local-agenda','Agenda del día'],['local-caja','Caja del día'],['local-lavadores','Lavadores (semana)'],['local-calendario','Calendario'],['local-resumen','Resumen mensual'],['local-clientes','Clientes'],['local-credito','Clientes a crédito'],['local-ajustes','Precios y ajustes'],['local-promos','Promociones']].concat(esAdmin()?[['local-usuarios','Usuarios']]:[]);
+  const body={'local-caja':vCaja,'local-reporte':vReporte,'local-resumen':vResumenMes,'local-clientes':vClientes,'local-lavadores':vLav,'local-credito':vCred,'local-ajustes':vAjustes,'local-promos':vPromos,'local-usuarios':vUsuarios,'local-calendario':vCal}[v]||vAgenda;
   return `<div class="tabs">${tabs.map(([h,t])=>`<a href="#${h}" class="${v===h||(v==='local'&&h==='local-agenda')||(v==='local-reporte'&&h==='local-caja')?'on':''}">${t}</a>`).join('')}${staff?`<span style="margin-left:auto;display:flex;align-items:center;gap:8px" class="sub">${esc(staff.email)} <button class="btn sm ghost" data-act="logout">Salir</button></span>`:''}</div>${body()}`;
 }
 function fechaBar(extra){return `<div class="bar" style="margin-top:12px"><button class="btn ghost sm" data-act="dia" data-v="-1">◀</button><input type="date" class="i" style="width:auto" data-in="l.fecha" value="${U.l.fecha}"><button class="btn ghost sm" data-act="dia" data-v="1">▶</button><button class="btn ghost sm" data-act="dia" data-v="0">Hoy</button><b style="margin-left:6px;text-transform:capitalize">${fLarga(U.l.fecha)}</b>${extra||''}</div>`}
@@ -551,6 +562,7 @@ function rCard(r){
   const C=cfg();
   const selB=`<select data-ch="box" data-id="${r.id}"><option value="">Box…</option>${Array.from({length:C.boxes},(_,i)=>`<option ${Number(r.box)===i+1?'selected':''} value="${i+1}">Box ${i+1}</option>`).join('')}</select>`;
   const selL=`<div class="sub" style="margin-top:6px">Lavadores (hasta ${MAXLAV}):</div>${chipsLav(lavs(r),'toggle-lav',r.id)}`;
+  const selNivel=r.veh==='cam'&&r.estado!=='cobrado'?`<div class="sub" style="margin-top:6px">Nivel de suciedad (camioneta):</div><select data-ch="nivel" data-id="${r.id}"><option value="">Normal (sin recargo)</option>${(C.nivelesSuciedad||[]).map(n=>`<option ${r.nivel===n.id?'selected':''} value="${n.id}">${esc(n.n)}${n.recargo?' (+'+gs(n.recargo)+')':''}</option>`).join('')}</select></div>`:'';
   let acts='';
   if(r.estado==='reservado')acts=`<button class="btn sm amber" data-act="empezar" data-id="${r.id}">Llegó · empezar</button><button class="btn sm ghost" data-act="novino" data-id="${r.id}">No vino</button><button class="btn sm red" data-act="cancelar" data-id="${r.id}">Cancelar</button>`;
   if(r.estado==='espera')acts=`<button class="btn sm amber" data-act="empezar" data-id="${r.id}">Empezar lavado</button><button class="btn sm red" data-act="cancelar" data-id="${r.id}">Se fue / cancelar</button>`;
@@ -559,9 +571,9 @@ function rCard(r){
   if(r.estado==='cobrado')acts=`<span class="sub">${esc(r.cobro.forma)}${r.cobro.cliente?' · '+esc(r.cobro.cliente):''} · ${gs(r.cobro.monto)}${r.cobro.por?' · cobró '+esc(nombreDe(r.cobro.por)):''}</span><button class="btn sm ghost" data-act="reabrir" data-id="${r.id}">Deshacer</button>`;
   const warn=!['reservado','espera','cobrado'].includes(r.estado)&&!lavs(r).length?'<div class="warn">⚠ Falta asignar lavador</div>':'';
   return `<div class="rc"><div class="h"><span>${hh(r.hora)} · <span class="chapa">${esc(r.chapa)}</span></span><span>${gs(r.total)}</span></div>
-   <div class="m">${esc(vehById(r.veh).n)} · ${esc(r.servicio)}<br>${esc(r.nombre||'Sin nombre')}${r.origen==='local'?' · <i>sin reserva</i>':''}${r.estado==='espera'&&r.llegada?'<br><b style="color:#7c3aed">Esperando desde las '+new Date(r.llegada).toTimeString().slice(0,5)+'</b>':''}${r.cupon?' · cupón '+esc(r.cupon):''}</div>
+   <div class="m">${esc(vehById(r.veh).n)} · ${esc(r.servicio)}<br>${esc(r.nombre||'Sin nombre')}${r.origen==='local'?' · <i>sin reserva</i>':''}${r.estado==='espera'&&r.llegada?'<br><b style="color:#7c3aed">Esperando desde las '+new Date(r.llegada).toTimeString().slice(0,5)+'</b>':''}${r.cupon?' · cupón '+esc(r.cupon):''}${r.waDueno?'<br>🧑 Dueño del vehículo: '+esc(r.waDueno):''}</div>
    ${r.obs?`<div class="obs">📝 ${esc(r.obs)}</div>`:''}
-   ${r.estado!=='cobrado'?`<div style="margin:8px 0">${selL}</div>`:`<div class="m">${esc(lavTxt(r))}</div>`}${warn}
+   ${r.estado!=='cobrado'?`<div style="margin:8px 0">${selL}${selNivel}</div>`:`<div class="m">${esc(lavTxt(r))}</div>`}${warn}
    <div class="acts">${acts}</div></div>`;
 }
 
@@ -594,6 +606,8 @@ function drawWalkin(){
    <div class="fg" style="margin-top:12px"><div><label class="f">Chapa *</label><input class="i" data-in="M.w.chapa" value="${esc(w.chapa)}" style="text-transform:uppercase"></div><div><label class="f">Nombre</label><input class="i" data-in="M.w.nombre" value="${esc(w.nombre)}"></div>
    <div><label class="f">WhatsApp (para avisar)</label><input class="i" data-in="M.w.wa" value="${esc(w.wa)}" inputmode="tel"></div>
    <div></div></div>
+   <div style="margin-top:10px"><label style="font-size:14px"><input type="checkbox" data-chk="M.w.otroTrae" ${w.otroTrae?'checked':''}> Lo trae un encargado o chofer (no el dueño)</label></div>
+   ${w.otroTrae?`<div style="margin-top:6px"><label class="f">WhatsApp del dueño del vehículo (opcional)</label><input class="i" data-in="M.w.waDueno" value="${esc(w.waDueno||'')}" inputmode="tel"></div>`:''}
    <div style="margin-top:12px"><label class="f">Lavadores (hasta ${MAXLAV})</label>${chipsLav(w.lavadores,'w-lav')}</div>
    <div class="bar" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="m-cerrar">Volver</button><button class="btn" data-act="w-ok">Poner en espera</button></div>`);
 }
@@ -1005,6 +1019,39 @@ function vClientes(){
    ${fil.length>200?`<div class="sub">Mostrando 200 de ${fil.length}. Usá el buscador.</div>`:''}</div>`;
 }
 
+/* ================= PROMOCIONES ================= */
+function vPromos(){
+  const C=cfg();
+  return `<div class="card"><div class="bar" style="justify-content:space-between"><h2>Promociones</h2><button class="btn ghost sm" data-act="add-promo">+ Agregar promoción</button></div>
+   <div class="sub">"Mín. lavados" (opcional): el cupón solo se puede usar si ese WhatsApp ya tiene esa cantidad de lavados anteriores registrados (fidelidad, se cuenta por cobros registrados a ese número).</div>
+   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:900px"><tr><th>Activa</th><th>Cupón</th><th>Nombre</th><th>%</th><th>Vehículo</th><th>Días</th><th>Mín. lavados</th><th></th></tr>
+   ${C.promos.map((p,i)=>`<tr>
+    <td><input type="checkbox" name="pa_${i}" ${p.activo?'checked':''}></td>
+    <td><input class="i" name="pc_${i}" value="${esc(p.code)}" style="width:110px;text-transform:uppercase"></td>
+    <td><input class="i" name="pt_${i}" value="${esc(p.t)}" style="min-width:160px"></td>
+    <td><input class="i" name="pp_${i}" value="${p.pct}" style="width:60px"></td>
+    <td><select class="i" name="pv_${i}" style="width:110px"><option value="" ${!p.veh?'selected':''}>Todos</option>${C.vehiculos.map(v=>`<option value="${v.id}" ${p.veh===v.id?'selected':''}>${esc(v.n)}</option>`).join('')}</select></td>
+    <td><div style="display:flex;flex-wrap:wrap;gap:4px;max-width:220px">${[1,2,3,4,5,6,0].map(d=>`<label style="font-size:12px"><input type="checkbox" name="pd_${i}_${d}" ${(p.dias||[]).includes(d)?'checked':''}> ${DIAS[d].slice(0,2)}</label>`).join('')}</div></td>
+    <td><input class="i" name="pml_${i}" value="${p.minLavados||''}" style="width:70px" placeholder="Ej. 5"></td>
+    <td><button class="btn ghost sm" data-act="del-promo" data-v="${i}">🗑</button></td>
+   </tr>`).join('')}</table></div>
+   <div style="margin-top:16px;text-align:right"><button class="btn big" style="width:auto;padding:14px 30px" data-act="guardar-promos">Guardar promociones</button></div></div>`;
+}
+async function guardarPromos(){
+  const C=JSON.parse(JSON.stringify(cfg())),g=n=>{const e=document.querySelector(`[name="${n}"]`);return e?e.value:null},num=v=>Number(String(v).replace(/\D/g,''))||0;
+  C.promos.forEach((p,i)=>{
+    p.activo=!!document.querySelector(`[name="pa_${i}"]`)?.checked;
+    p.code=String(g('pc_'+i)||p.code).toUpperCase().trim();
+    p.t=g('pt_'+i)||p.t;
+    p.pct=Math.min(100,num(g('pp_'+i)));
+    const veh=g('pv_'+i);if(veh)p.veh=veh;else delete p.veh;
+    const dias=[1,2,3,4,5,6,0].filter(d=>document.querySelector(`[name="pd_${i}_${d}"]`)?.checked);
+    if(dias.length)p.dias=dias;else delete p.dias;
+    p.minLavados=num(g('pml_'+i))||0;
+  });
+  if(db){try{await db.doc('config/main').set(C);toast('Promociones guardadas')}catch(e){writeErr(e)}}else{S.config=C;render();toast('Promociones guardadas (demo)')}
+}
+
 /* ================= USUARIOS DEL PERSONAL ================= */
 const ADMINS=['lavaderori182026@gmail.com','jlycia.adm@gmail.com'];
 const ADMIN_NOMBRES={'lavaderori182026@gmail.com':'FABIANA GIMENEZ','jlycia.adm@gmail.com':'MARTA GUERREÑO'};
@@ -1094,16 +1141,14 @@ function vAjustes(){
    <div class="bar" style="margin:8px 0"><b style="font-size:14px">Días con precio promo:</b>${[1,2,3,4,5,6,0].map(d=>`<label style="font-size:14px"><input type="checkbox" name="pd_${d}" ${(C.promoDias||[]).includes(d)?'checked':''}> ${DIAS[d]}</label>`).join('')}</div>
    <div class="sub">Precio normal y precio promo por vehículo. Si "Promo activa" está marcado y hay precio promo, el cliente ve el normal tachado y paga el promo. Destildá "Mostrar" para esconder un servicio sin borrarlo.</div>
    ${(C.preciosLog||[]).length?`<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">📋 Historial de cambios de precio (${C.preciosLog.length})</summary><div style="margin-top:6px;max-height:220px;overflow:auto">${C.preciosLog.slice().reverse().slice(0,10).map(l=>`<div class="sub" style="margin-top:6px;padding-top:6px;border-top:1px solid #eee"><b>${new Date(l.ts).toLocaleString('es-PY')}</b> · ${esc(nombreDe(l.por)||l.por||'—')}<br>${l.cambios.map(esc).join('<br>')}</div>`).join('')}</div></details>`:''}
-   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:1050px"><tr><th>Mostrar</th><th>Servicio</th><th>Min.</th>${C.vehiculos.map(v=>`<th class="n">${esc(v.n)}<br><span style="font-weight:500">normal / promo</span></th>`).join('')}<th>Promo activa</th></tr>
+   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:1050px"><tr><th>Mostrar</th><th>Servicio</th><th>Categoría</th><th>Min.</th>${C.vehiculos.map(v=>`<th class="n">${esc(v.n)}<br><span style="font-weight:500">normal / promo</span></th>`).join('')}<th>Promo activa</th></tr>
    ${C.servicios.map(s=>`<tr style="${s.oculto?'opacity:.5':''}"><td><input type="checkbox" name="so_${s.id}" ${s.oculto?'':'checked'}></td>
     <td><input class="i" style="min-width:200px;font-weight:600" name="sn_${s.id}" value="${esc(s.n)}"><input class="i" style="margin-top:4px;font-size:12px" name="sd_${s.id}" value="${esc(s.d||'')}" placeholder="Descripción"></td>
+    <td><select class="i" name="scat_${s.id}">${[['basico','Básico'],['adicional','Adicional'],['especializado','Especializado']].map(([k,t])=>`<option value="${k}" ${(s.cat||'basico')===k?'selected':''}>${t}</option>`).join('')}</select></td>
     <td><input class="i" style="width:64px" name="min_${s.id}" value="${s.min}"></td>
     ${C.vehiculos.map(v=>`<td class="n" style="white-space:nowrap">${pin(`p_${s.id}_${v.id}`,s.p[v.id]||0)} ${pin(`sp_${s.id}_${v.id}`,(s.pp||{})[v.id]||0)}</td>`).join('')}
     <td style="text-align:center"><input type="checkbox" name="spa_${s.id}" ${s.promo?'checked':''}></td></tr>`).join('')}</table></div></div>
-  <div class="two">
-   <div class="card"><h2>Promociones</h2><table style="margin-top:8px"><tr><th>Activa</th><th>Cupón</th><th>Nombre</th><th>%</th><th>Condición</th></tr>
-    ${C.promos.map((p,i)=>`<tr><td><input type="checkbox" name="pa_${i}" ${p.activo?'checked':''}></td><td><input class="i" name="pc_${i}" value="${esc(p.code)}" style="width:100px"></td><td><input class="i" name="pt_${i}" value="${esc(p.t)}"></td><td><input class="i" name="pp_${i}" value="${p.pct}" style="width:60px"></td><td class="sub">${esc(promoCond(p))}</td></tr>`).join('')}</table></div>
-   <div class="card"><h2>Local y equipo</h2>
+  <div class="card"><h2>Local y equipo</h2>
     <div class="fg" style="margin-top:10px">
      <div><label class="f">Cantidad de boxes</label><input class="i" name="boxes" value="${C.boxes}"></div>
      <div><label class="f">% Pozo común</label><input class="i" name="pozoPct" value="${C.pozoPct}"></div>
@@ -1114,12 +1159,16 @@ function vAjustes(){
      <div><label class="f">Recepción de vehículos desde (opcional, ej. 06:40)</label><input class="i" name="recepcionDesde" value="${esc(C.recepcionDesde||'')}" placeholder="Ej. 06:40"></div>
     </div>
     <div style="margin-top:12px"><label class="f">Días que NO abre</label><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="dc_${d}" ${(C.diasCerrado||[]).includes(d)?'checked':''}> ${DIAS[d]}</label>`).join('')}</div></div>
+    <div style="margin-top:12px"><label class="f">Días habilitados para reservar online (vacío = todos los días abiertos)</label><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="dr_${d}" ${(C.diasReserva||[]).includes(d)?'checked':''}> ${DIAS[d]}</label>`).join('')}</div></div>
+    <div style="margin-top:12px"><label class="f">Niveles de suciedad para camionetas (recargo opcional, se elige al recibir el vehículo)</label>
+     ${(C.nivelesSuciedad||[]).map((n,i)=>`<div class="fg" style="margin-top:6px"><div><input class="i" name="ns_n_${i}" value="${esc(n.n)}"></div><div>${pin(`ns_r_${i}`,n.recargo||0)}</div></div>`).join('')}
+    </div>
     <div style="margin-top:12px"><label class="f">WhatsApp del lavadero (para que los clientes manden su comprobante)</label><input class="i" name="whatsappLocal" value="${esc(C.whatsappLocal)}" placeholder="0981 …"></div>
     <div class="fg" style="margin-top:12px"><div><label class="f">Alias para transferencia</label><input class="i" name="transfAlias" value="${esc(C.transfAlias)}"></div><div><label class="f">Titular de la cuenta</label><input class="i" name="transfTitular" value="${esc(C.transfTitular)}"></div></div>
     <div style="margin-top:12px"><label class="f">Dirección</label><input class="i" name="direccion" value="${esc(C.direccion)}"></div>
     <div style="margin-top:12px"><label class="f">Lavadores (separados por coma)</label><input class="i" name="lavadores" value="${esc(C.lavadores.join(', '))}"></div>
     <div style="margin-top:12px"><label class="f">Clientes a crédito (separados por coma)</label><input class="i" name="clientesCredito" value="${esc(C.clientesCredito.join(', '))}"></div>
-   </div></div>
+   </div>
   <div class="card"><h2>Gastos fijos mensuales</h2><div class="sub">Se suman solos al Resumen mensual de cada mes. No los cargues también en la caja del día, porque se contarían dos veces. Dejá vacío lo que no sea fijo.</div>
    <div class="fg" style="margin-top:12px">${['Alquiler','Inversión de compra (Llave) a 5 años','Tigo','Alarma','Sistema','Asistencia informática','CM','Salario administrador','Salario Directorio'].map(cat=>`<div><label class="f">${esc(cat)}</label><input class="i" name="fj_${esc(cat)}" data-gs inputmode="numeric" value="${numG((C.fijos||{})[cat])?miles(numG(C.fijos[cat])):''}"></div>`).join('')}</div></div>
   <div style="margin-top:16px;text-align:right"><button class="btn big" style="width:auto;padding:14px 30px" data-act="guardar-ajustes">Guardar ajustes</button></div>`;
@@ -1127,17 +1176,18 @@ function vAjustes(){
 async function guardarAjustes(){
   const C=JSON.parse(JSON.stringify(cfg())),g=n=>{const e=document.querySelector(`[name="${n}"]`);return e?(e.type==='checkbox'?e.checked:e.value):null},num=v=>Number(String(v).replace(/\D/g,''))||0;
   const cambiosPrecio=[];
-  C.servicios.forEach(s=>{s.min=num(g('min_'+s.id))||s.min;s.n=(g('sn_'+s.id)||s.n).trim();s.d=(g('sd_'+s.id)||'').trim();s.oculto=!g('so_'+s.id);s.promo=!!g('spa_'+s.id);s.pp=s.pp||{};C.vehiculos.forEach(v=>{
+  C.servicios.forEach(s=>{s.min=num(g('min_'+s.id))||s.min;s.n=(g('sn_'+s.id)||s.n).trim();s.d=(g('sd_'+s.id)||'').trim();s.oculto=!g('so_'+s.id);s.promo=!!g('spa_'+s.id);s.cat=g('scat_'+s.id)||s.cat||'basico';s.pp=s.pp||{};C.vehiculos.forEach(v=>{
     const np=num(g(`p_${s.id}_${v.id}`)),nsp=num(g(`sp_${s.id}_${v.id}`));
     if(np!==Number(s.p[v.id]||0))cambiosPrecio.push(`${s.n} (${v.n}): ${miles(s.p[v.id]||0)} → ${miles(np)}`);
     if(nsp!==Number((s.pp||{})[v.id]||0))cambiosPrecio.push(`${s.n} (${v.n}) promo: ${miles((s.pp||{})[v.id]||0)} → ${miles(nsp)}`);
     s.p[v.id]=np;s.pp[v.id]=nsp;
   })});
   if(cambiosPrecio.length){C.preciosLog=(C.preciosLog||[]).concat([{ts:Date.now(),por:miEmail(),cambios:cambiosPrecio}]).slice(-30)}
-  C.promos.forEach((p,i)=>{p.activo=g('pa_'+i);p.code=String(g('pc_'+i)).toUpperCase().trim()||p.code;p.t=g('pt_'+i);p.pct=Math.min(100,num(g('pp_'+i)))});
   C.boxes=Math.max(1,Math.min(10,num(g('boxes'))));C.pozoPct=Math.min(100,num(g('pozoPct')));C.ipsSemanal=num(g('ipsSemanal'));C.ivaPct=Math.min(100,num(g('ivaPct')));C.promoDias=[0,1,2,3,4,5,6].filter(d=>g('pd_'+d));C.fijos={};['Alquiler','Inversión de compra (Llave) a 5 años','Tigo','Alarma','Sistema','Asistencia informática','CM','Salario administrador','Salario Directorio'].forEach(cat=>{const v=num(g('fj_'+cat));if(v)C.fijos[cat]=v});C.comAdmPct=Math.min(100,num(g('comAdmPct')));C.comAdmMeta=num(g('comAdmMeta'));
   C.apertura=Math.min(23,num(g('apertura')));C.diasCerrado=[0,1,2,3,4,5,6].filter(d=>g('dc_'+d));C.cierre=Math.max(C.apertura+1,Math.min(24,num(g('cierre'))));
+  C.diasReserva=[0,1,2,3,4,5,6].filter(d=>g('dr_'+d));
   C.recepcionDesde=(g('recepcionDesde')||'').trim();
+  (C.nivelesSuciedad||[]).forEach((n,i)=>{n.n=(g('ns_n_'+i)||n.n).trim();n.recargo=num(g('ns_r_'+i))});
   C.whatsappLocal=g('whatsappLocal').trim();C.transfAlias=g('transfAlias').trim();C.transfTitular=g('transfTitular').trim();C.direccion=g('direccion').trim();
   C.lavadores=g('lavadores').split(',').map(x=>x.trim()).filter(Boolean);C.clientesCredito=g('clientesCredito').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
   if(db){try{await db.doc('config/main').set(C);toast('Ajustes guardados')}catch(e){writeErr(e)}}else{S.config=C;render();toast('Ajustes guardados (demo)')}
@@ -1187,9 +1237,11 @@ document.addEventListener('change',e=>{
   }
   /* render diferido: si el cambio vino de tocar un botón, primero se procesa ese clic */
   if(t.dataset.in==='l.contado'||t.dataset.in==='l.ap'||t.dataset.sem){setTimeout(render,250)}
-  if(t.dataset.chk){setPath(t.dataset.chk,t.checked)}
+  if(t.dataset.chk){setPath(t.dataset.chk,t.checked);return t.dataset.chk.startsWith('M.w')?drawWalkin():render()}
   if(t.dataset.chRol){const id=t.dataset.chRol,cur=S.personal[id];if(cur)put('personal',id,Object.assign({},cur,{rol:t.value})).then(()=>toast('Acceso actualizado')).catch(()=>{});return}
-  if(t.dataset.ch){const id=t.dataset.id,k=t.dataset.ch;let v=t.value;if(k==='box'&&v){const otra=list('reservas').find(x=>x.id!==id&&x.fecha===S.reservas[id].fecha&&x.estado==='en_lavado'&&String(x.box)===v);if(otra)toast('Ojo: el Box '+v+' ya tiene la chapa '+otra.chapa)}patch('reservas',id,{[k]:v||undefined}).catch(()=>{})}
+  if(t.dataset.ch){const id=t.dataset.id,k=t.dataset.ch;let v=t.value;if(k==='box'&&v){const otra=list('reservas').find(x=>x.id!==id&&x.fecha===S.reservas[id].fecha&&x.estado==='en_lavado'&&String(x.box)===v);if(otra)toast('Ojo: el Box '+v+' ya tiene la chapa '+otra.chapa)}
+    if(k==='nivel'){const r=S.reservas[id],niv=(cfg().nivelesSuciedad||[]).find(n=>n.id===v),recargo=niv?Number(niv.recargo)||0:0,base=Number(r.precio||0)-Number(r.descuento||0);patch('reservas',id,{nivel:v||undefined,recargo:recargo||undefined,total:base+recargo}).catch(()=>{});return}
+    patch('reservas',id,{[k]:v||undefined}).catch(()=>{})}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^mis\./.test(e.target.dataset.in||''))buscarReserva();if(e.key==='Enter'&&/^login\./.test(e.target.dataset.in||''))login();if(e.key==='Enter'&&e.target.dataset.in==='l.cq'){e.target.blur();render()}if(e.key==='Escape')modal('')});
 document.addEventListener('click',async e=>{
@@ -1206,7 +1258,7 @@ document.addEventListener('click',async e=>{
     r.tried=true;const er=errs();if(Object.keys(er).length){render();toast('Revisá los datos marcados');break}
     const s=srvById(r.srv);if(libres(r.fecha,r.hora,s.min)<=0){r.hora=null;render();toast('Ese horario se acaba de ocupar. Elegí otro.');break}
     const p=precioActual(),idn=codigo();
-    const doc={codigo:idn,fecha:r.fecha,hora:r.hora,min:s.min,veh:r.veh,srv:s.id,servicio:s.n,precio:p.base,descuento:p.desc,cupon:p.desc?p.ce.p.code:'',total:p.total,nombre:r.nombre.trim(),wa:normWa(r.wa),chapa:chapaN(r.chapa),obs:r.obs.trim(),estado:'reservado',origen:'online',creado:Date.now()};
+    const doc={codigo:idn,fecha:r.fecha,hora:r.hora,min:s.min,veh:r.veh,srv:s.id,servicio:s.n,precio:p.base,descuento:p.desc,cupon:p.desc?p.ce.p.code:'',total:p.total,nombre:r.nombre.trim(),wa:normWa(r.wa),chapa:chapaN(r.chapa),obs:r.obs.trim(),estado:'reservado',origen:'online',creado:Date.now(),waDueno:r.otroTrae&&waOk(r.waDueno)?normWa(r.waDueno):''};
     b.disabled=true;try{await put('reservas',idn,doc)}catch(err){b.disabled=false;break}
     U.r=Object.assign({},U.r,{hecho:doc,hora:null,obs:'',cupon:'',cuponAplicado:'',tried:false});render();scrollTo(0,0);break}
   case 'nueva':U.r.hecho=null;render();break;
@@ -1246,7 +1298,7 @@ document.addEventListener('click',async e=>{
     const w=M.w;w.chapa=document.querySelector('[data-in="M.w.chapa"]').value;w.nombre=document.querySelector('[data-in="M.w.nombre"]').value;w.wa=document.querySelector('[data-in="M.w.wa"]').value;
     if(chapaN(w.chapa).length<4){toast('Escribí la chapa');break}
     const s=srvById(w.srv),now=new Date(),idn='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    const doc={codigo:codigo(),fecha:U.l.fecha,hora:U.l.fecha===hoy()?now.getHours():cfg().apertura,min:s.min,veh:w.veh,srv:s.id,servicio:s.n,precio:precio(s,w.veh,U.l.fecha),descuento:0,cupon:'',total:precio(s,w.veh,U.l.fecha),nombre:w.nombre.trim(),wa:waOk(w.wa)?normWa(w.wa):'',chapa:chapaN(w.chapa),obs:'',estado:'espera',origen:'local',creado:Date.now(),llegada:Date.now()};
+    const doc={codigo:codigo(),fecha:U.l.fecha,hora:U.l.fecha===hoy()?now.getHours():cfg().apertura,min:s.min,veh:w.veh,srv:s.id,servicio:s.n,precio:precio(s,w.veh,U.l.fecha),descuento:0,cupon:'',total:precio(s,w.veh,U.l.fecha),nombre:w.nombre.trim(),wa:waOk(w.wa)?normWa(w.wa):'',chapa:chapaN(w.chapa),obs:'',estado:'espera',origen:'local',creado:Date.now(),llegada:Date.now(),waDueno:w.otroTrae&&waOk(w.waDueno)?normWa(w.waDueno):''};
     if(w.box)doc.box=w.box;if(w.lavadores.length)doc.lavadores=w.lavadores.slice();
     await put('reservas',idn,doc);modal('');toast('Vehículo agregado a la espera');break}
   case 'add-mov':{
@@ -1278,6 +1330,9 @@ document.addEventListener('click',async e=>{
     U.l.cob={cliente:'',fecha:hoy(),monto:'',forma:'Transferencia',banco:'BASA',comp:''};toast('Cobro registrado');render();break}
   case 'del-cobro':await del('cobros',id);break;
   case 'guardar-ajustes':await guardarAjustes();break;
+  case 'guardar-promos':await guardarPromos();break;
+  case 'add-promo':{const C=JSON.parse(JSON.stringify(cfg()));C.promos.push({code:'NUEVO'+(C.promos.length+1),t:'Nueva promoción',pct:10,activo:false});if(db){try{await db.doc('config/main').set(C);toast('Promoción agregada: completala y tocá Guardar')}catch(e){writeErr(e)}}else{S.config=C;render()}break}
+  case 'del-promo':{const C=JSON.parse(JSON.stringify(cfg()));C.promos.splice(Number(v),1);if(db){try{await db.doc('config/main').set(C);toast('Promoción eliminada')}catch(e){writeErr(e)}}else{S.config=C;render()}break}
   case 'buscar-cli':render();break;
   case 'rep-descargar':{try{const b=await imagenReporte(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Reporte_Lavadero_RI18_'+U.l.fecha+'.png';document.body.appendChild(a);a.click();a.remove();toast('Imagen descargada')}catch(e){toast('No se pudo generar la imagen')}break}
   case 'rep-compartir':{try{const b=await imagenReporte(),file=new File([b],'Reporte_Lavadero_RI18_'+U.l.fecha+'.png',{type:'image/png'});
@@ -1292,7 +1347,7 @@ document.addEventListener('click',async e=>{
     const C=JSON.parse(JSON.stringify(cfg()));if(C.clientesCredito.map(x=>x.toUpperCase()).includes(n)){toast('Ese cliente ya está');break}
     C.clientesCredito.push(n);U.l.nuevoCred='';
     if(db){try{await db.doc('config/main').set(C);toast('Cliente agregado')}catch(e){writeErr(e)}}else{S.config=C;render();toast('Cliente agregado (demo)')}break}
-  case 'add-srv':{const C=JSON.parse(JSON.stringify(cfg()));C.servicios.push({id:'s'+Date.now().toString(36),n:'Nuevo servicio',d:'',min:60,p:{auto:0,suv:0,cam:0},pp:{},promo:false,oculto:true});if(db){try{await db.doc('config/main').set(C);toast('Servicio agregado al final de la lista: completalo y tocá Guardar ajustes')}catch(e){writeErr(e)}}else{S.config=C;render()}break}
+  case 'add-srv':{const C=JSON.parse(JSON.stringify(cfg()));C.servicios.push({id:'s'+Date.now().toString(36),cat:'basico',n:'Nuevo servicio',d:'',min:60,p:{auto:0,suv:0,cam:0},pp:{},promo:false,oculto:true});if(db){try{await db.doc('config/main').set(C);toast('Servicio agregado al final de la lista: completalo y tocá Guardar ajustes')}catch(e){writeErr(e)}}else{S.config=C;render()}break}
   case 'guardar-semana':{const D=semDraft(v),g={},l={};GASTOS_SEM.forEach(x=>{if(D.g[x.k]!=null&&D.g[x.k]!=='')g[x.k]=numG(D.g[x.k]);if(x.fact&&D.g[x.k+'_nro'])g[x.k+'_nro']=String(D.g[x.k+'_nro']).trim()});Object.keys(D.l).forEach(n=>{l[n]={};Object.keys(D.l[n]).forEach(k=>{if(D.l[n][k]!=='')l[n][k]=numG(D.l[n][k])})});await put('semanas',v,{lunes:v,gastos:g,lavadores:l,ts:Date.now()});D.dirty=false;toast('Semana guardada');render();break}
   case 'login':await login();break;
   case 'olvide':{const e=String((U.login||{}).email||'').trim();if(!e){toast('Escribí tu correo arriba');break}try{await auth.sendPasswordResetEmail(e);toast('Te enviamos un correo para cambiar la contraseña')}catch(err){toast('No se pudo enviar el correo')}break}
