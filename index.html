@@ -417,8 +417,8 @@ function vDatos(){
    <div><label class="f">Chapa *</label><input class="i" data-in="r.chapa" value="${esc(r.chapa)}" placeholder="Ej. AABC 123" style="text-transform:uppercase;font-family:ui-monospace,monospace"><div class="err">${e.chapa||''}</div></div>
    <div><label class="f">Cupón (opcional)</label><div style="display:flex;gap:8px"><input class="i" data-in="r.cupon" value="${esc(r.cupon)}" placeholder="Ej. RI18VIP" style="text-transform:uppercase"><button class="btn" data-act="aplicar">Aplicar</button></div><div class="err ${ce&&ce.ok?'g':''}">${ce?esc(ce.msg):''}</div></div>
   </div>
-  <div style="margin-top:10px"><label style="font-size:14px"><input type="checkbox" data-chk="r.otroTrae" ${r.otroTrae?'checked':''}> El vehículo lo trae un encargado o chofer (no el dueño)</label></div>
-  ${r.otroTrae?`<div class="fg" style="margin-top:6px"><div><label class="f">WhatsApp del dueño del vehículo (opcional)</label><input class="i" data-in="r.waDueno" inputmode="tel" value="${esc(r.waDueno||'')}" placeholder="Ej. 0981 555 123"></div><div></div></div>`:''}
+  <div style="margin-top:10px"><label style="font-size:14px"><input type="checkbox" data-chk="r.otroTrae" ${r.otroTrae?'checked':''}> El vehículo lo acerca un tercero (no el dueño)</label></div>
+  ${r.otroTrae?`<div class="fg" style="margin-top:6px"><div><label class="f">Nombre y apellido de quien lo trae</label><input class="i" data-in="r.nombreTrae" value="${esc(r.nombreTrae||'')}" placeholder="Ej. Carlos Benítez"></div><div><label class="f">WhatsApp de quien lo trae</label><input class="i" data-in="r.waTrae" inputmode="tel" value="${esc(r.waTrae||'')}" placeholder="Ej. 0981 555 123"></div></div>`:''}
   <div style="margin-top:6px"><label class="f">Observaciones (opcional)</label><input class="i" data-in="r.obs" value="${esc(r.obs)}" placeholder="Ej. cuidado con las llantas, mancha en asiento trasero…"></div>
   <div class="note"><b>Pagás en el local al retirar,</b> en efectivo o por transferencia (los datos están en el resumen). Si no podés venir, cancelá desde "Mis reservas" para liberar el box.</div>
   <button class="btn big" data-act="confirmar">Confirmar reserva</button>`;
@@ -581,7 +581,7 @@ function rCard(r){
   if(r.estado==='cobrado')acts=`<span class="sub">${esc(r.cobro.forma)}${r.cobro.cliente?' · '+esc(r.cobro.cliente):''} · ${gs(r.cobro.monto)}${r.cobro.por?' · cobró '+esc(nombreDe(r.cobro.por)):''}</span><button class="btn sm ghost" data-act="reabrir" data-id="${r.id}">Deshacer</button>`;
   const warn=!['reservado','espera','cobrado'].includes(r.estado)&&!lavs(r).length?'<div class="warn">⚠ Falta asignar lavador</div>':'';
   return `<div class="rc"><div class="h"><span>${hh(r.hora)} · <span class="chapa">${esc(r.chapa)}</span></span><span>${gs(r.total)}</span></div>
-   <div class="m">${esc(vehById(r.veh).n)} · ${esc(r.servicio)}<br>${esc(r.nombre||'Sin nombre')}${r.origen==='local'?' · <i>sin reserva</i>':''}${r.estado==='espera'&&r.llegada?'<br><b style="color:#7c3aed">Esperando desde las '+new Date(r.llegada).toTimeString().slice(0,5)+'</b>':''}${r.cupon?' · cupón '+esc(r.cupon):''}${r.waDueno?'<br>🧑 Dueño del vehículo: '+esc(r.waDueno):''}</div>
+   <div class="m">${esc(vehById(r.veh).n)} · ${esc(r.servicio)}<br>${esc(r.nombre||'Sin nombre')}${r.origen==='local'?' · <i>sin reserva</i>':''}${r.estado==='espera'&&r.llegada?'<br><b style="color:#7c3aed">Esperando desde las '+new Date(r.llegada).toTimeString().slice(0,5)+'</b>':''}${r.cupon?' · cupón '+esc(r.cupon):''}${r.waTrae?'<br>🧑 Lo trae: '+esc(r.nombreTrae||'')+(r.waTrae?' · '+esc(r.waTrae):''):''}</div>
    ${r.obs?`<div class="obs">📝 ${esc(r.obs)}</div>`:''}
    ${r.estado!=='cobrado'?`<div style="margin:8px 0">${selL}${selNivel}${chkBtn}</div>`:`<div class="m">${esc(lavTxt(r))}</div>`}${warn}
    <div class="acts">${acts}</div></div>`;
@@ -616,8 +616,8 @@ function drawWalkin(){
    <div class="fg" style="margin-top:12px"><div><label class="f">Chapa *</label><input class="i" data-in="M.w.chapa" value="${esc(w.chapa)}" style="text-transform:uppercase"></div><div><label class="f">Nombre</label><input class="i" data-in="M.w.nombre" value="${esc(w.nombre)}"></div>
    <div><label class="f">WhatsApp (para avisar)</label><input class="i" data-in="M.w.wa" value="${esc(w.wa)}" inputmode="tel"></div>
    <div></div></div>
-   <div style="margin-top:10px"><label style="font-size:14px"><input type="checkbox" data-chk="M.w.otroTrae" ${w.otroTrae?'checked':''}> Lo trae un encargado o chofer (no el dueño)</label></div>
-   ${w.otroTrae?`<div style="margin-top:6px"><label class="f">WhatsApp del dueño del vehículo (opcional)</label><input class="i" data-in="M.w.waDueno" value="${esc(w.waDueno||'')}" inputmode="tel"></div>`:''}
+   <div style="margin-top:10px"><label style="font-size:14px"><input type="checkbox" data-chk="M.w.otroTrae" ${w.otroTrae?'checked':''}> El vehículo lo acerca un tercero (no el dueño)</label></div>
+   ${w.otroTrae?`<div class="fg" style="margin-top:6px"><div><label class="f">Nombre y apellido de quien lo trae</label><input class="i" data-in="M.w.nombreTrae" value="${esc(w.nombreTrae||'')}"></div><div><label class="f">WhatsApp de quien lo trae</label><input class="i" data-in="M.w.waTrae" value="${esc(w.waTrae||'')}" inputmode="tel"></div></div>`:''}
    <div style="margin-top:12px"><label class="f">Lavadores (hasta ${MAXLAV})</label>${chipsLav(w.lavadores,'w-lav')}</div>
    <div class="bar" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" data-act="m-cerrar">Volver</button><button class="btn" data-act="w-ok">Poner en espera</button></div>`);
 }
@@ -1318,7 +1318,7 @@ document.addEventListener('click',async e=>{
     r.tried=true;const er=errs();if(Object.keys(er).length){render();toast('Revisá los datos marcados');break}
     const s=srvById(r.srv);if(libres(r.fecha,r.hora,s.min)<=0){r.hora=null;render();toast('Ese horario se acaba de ocupar. Elegí otro.');break}
     const p=precioActual(),idn=codigo();
-    const doc={codigo:idn,fecha:r.fecha,hora:r.hora,min:s.min,veh:r.veh,srv:s.id,servicio:s.n,precio:p.base,descuento:p.desc,cupon:p.desc?p.ce.p.code:'',total:p.total,nombre:r.nombre.trim(),wa:normWa(r.wa),chapa:chapaN(r.chapa),obs:r.obs.trim(),estado:'reservado',origen:'online',creado:Date.now(),waDueno:r.otroTrae&&waOk(r.waDueno)?normWa(r.waDueno):''};
+    const doc={codigo:idn,fecha:r.fecha,hora:r.hora,min:s.min,veh:r.veh,srv:s.id,servicio:s.n,precio:p.base,descuento:p.desc,cupon:p.desc?p.ce.p.code:'',total:p.total,nombre:r.nombre.trim(),wa:normWa(r.wa),chapa:chapaN(r.chapa),obs:r.obs.trim(),estado:'reservado',origen:'online',creado:Date.now(),nombreTrae:r.otroTrae?(r.nombreTrae||'').trim():'',waTrae:r.otroTrae&&waOk(r.waTrae)?normWa(r.waTrae):''};
     b.disabled=true;try{await put('reservas',idn,doc)}catch(err){b.disabled=false;break}
     U.r=Object.assign({},U.r,{hecho:doc,hora:null,obs:'',cupon:'',cuponAplicado:'',tried:false});render();scrollTo(0,0);break}
   case 'nueva':U.r.hecho=null;render();break;
@@ -1359,7 +1359,7 @@ document.addEventListener('click',async e=>{
     const w=M.w;w.chapa=document.querySelector('[data-in="M.w.chapa"]').value;w.nombre=document.querySelector('[data-in="M.w.nombre"]').value;w.wa=document.querySelector('[data-in="M.w.wa"]').value;
     if(chapaN(w.chapa).length<4){toast('Escribí la chapa');break}
     const s=srvById(w.srv),now=new Date(),idn='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    const doc={codigo:codigo(),fecha:U.l.fecha,hora:U.l.fecha===hoy()?now.getHours():cfg().apertura,min:s.min,veh:w.veh,srv:s.id,servicio:s.n,precio:precio(s,w.veh,U.l.fecha),descuento:0,cupon:'',total:precio(s,w.veh,U.l.fecha),nombre:w.nombre.trim(),wa:waOk(w.wa)?normWa(w.wa):'',chapa:chapaN(w.chapa),obs:'',estado:'espera',origen:'local',creado:Date.now(),llegada:Date.now(),waDueno:w.otroTrae&&waOk(w.waDueno)?normWa(w.waDueno):''};
+    const doc={codigo:codigo(),fecha:U.l.fecha,hora:U.l.fecha===hoy()?now.getHours():cfg().apertura,min:s.min,veh:w.veh,srv:s.id,servicio:s.n,precio:precio(s,w.veh,U.l.fecha),descuento:0,cupon:'',total:precio(s,w.veh,U.l.fecha),nombre:w.nombre.trim(),wa:waOk(w.wa)?normWa(w.wa):'',chapa:chapaN(w.chapa),obs:'',estado:'espera',origen:'local',creado:Date.now(),llegada:Date.now(),nombreTrae:w.otroTrae?(w.nombreTrae||'').trim():'',waTrae:w.otroTrae&&waOk(w.waTrae)?normWa(w.waTrae):''};
     if(w.box)doc.box=w.box;if(w.lavadores.length)doc.lavadores=w.lavadores.slice();
     await put('reservas',idn,doc);modal('');toast('Vehículo agregado a la espera');break}
   case 'chk-foto-del':{M.chk.fotos.splice(Number(v),1);drawChecklist();break}
