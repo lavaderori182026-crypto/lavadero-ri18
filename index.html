@@ -1418,6 +1418,14 @@ document.addEventListener('change',e=>{
       }
       return drawWalkin();
     }
+    if(t.dataset.in==='M.w.nombre'){
+      const nn=nombreN(t.value);
+      if(nn.length>=3&&nn.includes(' ')&&!M.w.chapa&&!M.w.wa){
+        const prev=list('reservas').filter(x=>nombreN(x.nombre)===nn&&(x.chapa||x.wa)).sort((a,b)=>(b.creado||0)-(a.creado||0))[0];
+        if(prev){M.w.chapa=prev.chapa||M.w.chapa;M.w.wa=prev.wa||M.w.wa;toast('Datos de '+(prev.chapa?('chapa '+prev.chapa):'cliente')+' cargados')}
+      }
+      return drawWalkin();
+    }
     if(t.dataset.in.startsWith('M.w'))return drawWalkin();
     return render();
   }
