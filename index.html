@@ -493,7 +493,7 @@ function vHecho(){
    <img src="${LOGO}" alt="Lavadero RI18" style="height:90px;width:auto"><h2>✅ ¡Turno reservado!</h2><div class="sub">Guardá este código: con él y tu WhatsApp podés ver o cancelar la reserva en "Mis reservas"</div>
    <div class="code">${esc(x.codigo)}</div>
    <p><b>${fLarga(x.fecha)} a las ${hh(x.hora)}</b><br>${esc(vehById(x.veh).n)} · ${esc(x.servicio)} · <span class="chapa">${esc(x.chapa)}</span><br>Total a pagar al retirar: <b>${gs(x.total)}</b></p>
-   <div class="sub" style="margin-top:-4px;margin-bottom:10px">⏱ Tenés 10 minutos de tolerancia desde la hora reservada. Pasado ese tiempo, el turno puede liberarse.</div>
+   <div class="sub" style="margin-top:-4px;margin-bottom:10px;color:#dc2626;font-weight:600">⏱ Tenés 10 minutos de tolerancia desde la hora reservada. Pasado ese tiempo, el turno puede liberarse.</div>
    <div style="max-width:420px;margin:0 auto 14px">${vTransf(false)}<div class="sub" style="margin-top:6px">Pagás al retirar el vehículo, en efectivo o por transferencia.</div></div>
    ${C.whatsappLocal?`<p><a class="btn green" style="text-decoration:none;display:inline-block" href="${waLink(C.whatsappLocal,msg)}" target="_blank">Avisar mi reserva por WhatsApp</a><br><span class="sub">WhatsApp del local: ${esc(C.whatsappLocal)}</span></p>`:''}
    <button class="btn ghost" data-act="nueva">Hacer otra reserva</button></div>`;
@@ -508,7 +508,7 @@ function vMis(){
     else res=`<div class="sum" style="margin-top:6px"><h3>Reserva ${esc(x.codigo)} ${estadoTxt(x.estado).replace('#0891b2','#67e8f9')}</h3>
       <div class="ln">Día y hora <b>${fLarga(x.fecha)} · ${hh(x.hora)}</b></div><div class="ln">Vehículo <b>${esc(vehById(x.veh).n)} · <span class="chapa" style="color:#0f172a">${esc(x.chapa)}</span></b></div>
       <div class="ln">Servicio <b>${esc(x.servicio)}</b></div><hr><div class="tot"><span>Total al retirar</span><span>${gs(x.total)}</span></div>
-      ${x.estado==='reservado'?'<div class="sub" style="margin-top:6px">⏱ Tenés 10 minutos de tolerancia desde la hora reservada.</div>':''}
+      ${x.estado==='reservado'?'<div class="sub" style="margin-top:6px;color:#dc2626;font-weight:600">⏱ Tenés 10 minutos de tolerancia desde la hora reservada.</div>':''}
       ${['reservado','espera','en_lavado','listo'].includes(x.estado)?vTransf(true):''}
       ${x.estado==='reservado'&&x.fecha>=hoy()?`<button class="btn red" style="margin-top:14px;width:100%" data-act="cli-cancelar" data-id="${esc(x.id)}">Cancelar esta reserva</button>`:''}</div>`;
   }
