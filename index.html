@@ -769,6 +769,7 @@ async function mVerChecklist(id){
      <button class="btn ghost" data-act="m-cerrar">Cerrar</button>
    </div>`);
 }
+const esMobil=()=>/Mobi|Android|iPhone|iPad|iPod/.test(navigator.userAgent||'');
 async function reenviarChecklistGuardado(id){
   const r=S.reservas[id];
   if(!r||!waOk(r.wa)){toast('No hay WhatsApp cargado para este cliente');return}
@@ -778,7 +779,7 @@ async function reenviarChecklistGuardado(id){
   const fecha=new Date(r.checklist.hecho||Date.now());
   const msg=`Hola! 👋 Te reenviamos la evidencia de cómo recibimos tu vehículo *${r.chapa}* el ${fLarga(r.fecha)} a las ${String(fecha.getHours()).padStart(2,'0')}:${String(fecha.getMinutes()).padStart(2,'0')}hs. Mirá la imagen adjunta con el estado de recepción registrado.\n\n- Lavadero RI18`;
   let compartido=false;
-  if(navigator.canShare){
+  if(esMobil()&&navigator.canShare){
     try{
       const file=new File([blob],'checklist-'+r.chapa+'.png',{type:'image/png'});
       if(navigator.canShare({files:[file]})){await navigator.share({files:[file],text:msg,title:'Checklist de recepción'});compartido=true}
@@ -869,7 +870,7 @@ async function enviarChecklistCliente(id){
   const ahora=new Date();
   const msg=`Hola! 👋 Te enviamos evidencia de cómo recibimos tu vehículo *${r.chapa}* hoy ${fLarga(hoy())} a las ${String(ahora.getHours()).padStart(2,'0')}:${String(ahora.getMinutes()).padStart(2,'0')}hs. Mirá la imagen adjunta con el detalle del estado de recepción.\n\nSi no recibimos novedades tuyas dentro de los próximos 10 minutos, entendemos que estás de acuerdo con este estado de recepción.\n\n- Lavadero RI18`;
   let compartido=false;
-  if(navigator.canShare){
+  if(esMobil()&&navigator.canShare){
     try{
       const file=new File([blob],'checklist-'+r.chapa+'.png',{type:'image/png'});
       if(navigator.canShare({files:[file]})){
