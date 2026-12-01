@@ -547,8 +547,8 @@ async function login(){
 }
 function vLocal(v){
   if(!esStaff())return vLogin();
-  const tabs=[['local-agenda','Agenda del día'],['local-caja','Caja del día'],['local-lavadores','Lavadores (semana)'],['local-calendario','Calendario'],['local-resumen','Resumen mensual'],['local-clientes','Clientes'],['local-credito','Clientes a crédito'],['local-ajustes','Precios y ajustes'],['local-promos','Promociones']].concat(esAdmin()?[['local-usuarios','Usuarios']]:[]);
-  const body={'local-caja':vCaja,'local-reporte':vReporte,'local-resumen':vResumenMes,'local-clientes':vClientes,'local-lavadores':vLav,'local-credito':vCred,'local-ajustes':vAjustes,'local-promos':vPromos,'local-usuarios':vUsuarios,'local-calendario':vCal}[v]||vAgenda;
+  const tabs=[['local-agenda','Agenda del día'],['local-caja','Caja del día'],['local-lavadores','Lavadores (semana)'],['local-calendario','Calendario'],['local-resumen','Resumen mensual'],['local-clientes','Clientes'],['local-checklists','Checklists'],['local-credito','Clientes a crédito'],['local-ajustes','Precios y ajustes'],['local-promos','Promociones']].concat(esAdmin()?[['local-usuarios','Usuarios']]:[]);
+  const body={'local-caja':vCaja,'local-reporte':vReporte,'local-resumen':vResumenMes,'local-clientes':vClientes,'local-checklists':vChecklists,'local-lavadores':vLav,'local-credito':vCred,'local-ajustes':vAjustes,'local-promos':vPromos,'local-usuarios':vUsuarios,'local-calendario':vCal}[v]||vAgenda;
   return `<div class="tabs">${tabs.map(([h,t])=>`<a href="#${h}" class="${v===h||(v==='local'&&h==='local-agenda')||(v==='local-reporte'&&h==='local-caja')?'on':''}">${t}</a>`).join('')}${staff?`<span style="margin-left:auto;display:flex;align-items:center;gap:8px" class="sub">${esc(staff.email)} <button class="btn sm ghost" data-act="logout">Salir</button></span>`:''}</div>${body()}`;
 }
 function fechaBar(extra){return `<div class="bar" style="margin-top:12px"><button class="btn ghost sm" data-act="dia" data-v="-1">◀</button><input type="date" class="i" style="width:auto" data-in="l.fecha" value="${U.l.fecha}"><button class="btn ghost sm" data-act="dia" data-v="1">▶</button><button class="btn ghost sm" data-act="dia" data-v="0">Hoy</button><b style="margin-left:6px;text-transform:capitalize">${fLarga(U.l.fecha)}</b>${extra||''}</div>`}
@@ -668,7 +668,7 @@ function drawWalkin(){
 /* ================= CHECKLIST DE RECEPCIÓN ================= */
 function mChecklist(id){
   const r=S.reservas[id],ck=r.checklist||{};
-  M.chk={id,items:{...(ck.items||{})},obs:ck.obs||'',fotos:(ck.fotos||[]).slice()};
+  M.chk={id,items:{...(ck.items||{})},obs:ck.obs||'',fotos:(ck.fotos||[]).slice(),previewHecho:Date.now()};
   drawChecklist();
 }
 function drawChecklist(){
@@ -679,8 +679,15 @@ function drawChecklist(){
    <div style="margin-top:12px"><label class="f">Otras observaciones</label><textarea class="i" data-in="M.chk.obs" rows="3" placeholder="Ej. falta tapa de llanta trasera derecha">${esc(m.obs)}</textarea></div>
    <div style="margin-top:12px"><label class="f">Fotos (opcional, hasta 4)</label><input type="file" accept="image/*" multiple id="chkFile">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${m.fotos.map((f,i)=>`<div style="position:relative"><img src="${f}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #ddd"><button data-act="chk-foto-del" data-v="${i}" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#dc2626;color:#fff;border:none;font-size:12px;cursor:pointer">✕</button></div>`).join('')}</div></div>
+   <div style="margin-top:16px">
+    <div class="bar" style="justify-content:space-between;align-items:center">
+     <label class="f" style="margin:0">Imagen para el cliente</label>
+     <button class="btn sm" style="background:#db2777;border-color:#db2777" data-act="chk-copiar">📋 Copiar imagen</button>
+    </div>
+    <div id="chkPrevWrap" style="margin-top:8px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;min-height:70px;display:flex;align-items:center;justify-content:center"><span class="sub" style="padding:14px">Generando vista previa…</span></div>
+   </div>
    <div class="bar" style="margin-top:16px;justify-content:space-between;flex-wrap:wrap;gap:8px">
-     <button class="btn ghost" data-act="chk-enviar" ${waOk(r.wa)?'':'disabled style="opacity:.4"'} title="${waOk(r.wa)?'':'No hay WhatsApp cargado para este cliente'}">📤 Enviar al cliente</button>
+     <button class="btn ghost" data-act="chk-enviar" ${waOk(r.wa)?'':'disabled style="opacity:.4"'} title="${waOk(r.wa)?'':'No hay WhatsApp cargado para este cliente'}">📤 Enviar al cliente por WhatsApp</button>
      <div style="display:flex;gap:8px"><button class="btn ghost" data-act="m-cerrar">Cerrar</button><button class="btn" data-act="chk-ok">Guardar checklist</button></div>
    </div>`);
   const inp=document.getElementById('chkFile');
@@ -689,6 +696,105 @@ function drawChecklist(){
     for(const f of files){try{m.fotos.push(await comprimirFoto(f))}catch(err){}}
     drawChecklist();
   };
+  refrescarPreviewChecklist();
+}
+async function refrescarPreviewChecklist(){
+  const m=M.chk;if(!m)return;
+  const r=S.reservas[m.id];if(!r)return;
+  const C=cfg();
+  const marcados={};C.checklistItems.forEach((it,i)=>{if(m.items['i'+i])marcados['i'+i]=true});
+  const obsEl=document.querySelector('[data-in="M.chk.obs"]');
+  const draft={items:marcados,obs:(obsEl?obsEl.value:m.obs)||'',fotos:m.fotos.slice(),hecho:m.previewHecho};
+  const blob=await imgChecklistBlob(r,draft);
+  if(M.chk!==m)return;
+  const wrap=document.getElementById('chkPrevWrap');if(!wrap)return;
+  if(m._prevUrl)URL.revokeObjectURL(m._prevUrl);
+  m._prevUrl=URL.createObjectURL(blob);m._prevBlob=blob;
+  wrap.innerHTML=`<img src="${m._prevUrl}" style="width:100%;display:block">`;
+}
+async function copiarBlobImagen(blob,filename){
+  try{
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    toast('Imagen copiada 📋 Pegala (Ctrl+V) donde la quieras mandar');
+  }catch(err){
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=filename||'checklist.png';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast('Este navegador no permite copiar la imagen: se descargó para que la adjuntes');
+  }
+}
+async function copiarImagenChecklist(){
+  const m=M.chk;if(!m)return;
+  if(!m._prevBlob){toast('Esperá un instante, se está generando la imagen…');return}
+  const r=S.reservas[m.id];
+  await copiarBlobImagen(m._prevBlob,'checklist-'+((r&&r.chapa)||'recepcion')+'.png');
+}
+function vChecklists(){
+  const q=(U.l.ckq||'').trim(),qn=nombreN(q),qc=chapaN(q),C=cfg();
+  let rs=list('reservas').filter(r=>r.checklist&&(r.checklist.hecho||Object.keys(r.checklist.items||{}).length||(r.checklist.obs||'').trim()||(r.checklist.fotos||[]).length));
+  if(q)rs=rs.filter(r=>(qc&&chapaN(r.chapa).includes(qc))||(qn&&nombreN(r.nombre).includes(qn)));
+  rs.sort((a,b)=>(b.checklist.hecho||0)-(a.checklist.hecho||0));
+  return `<div class="card"><div class="bar" style="justify-content:space-between"><h2>Checklists de recepción</h2>
+   <div class="bar"><input class="i" style="width:240px" data-in="l.ckq" value="${esc(U.l.ckq||'')}" placeholder="Buscar por chapa o nombre y apellido">
+   <button class="btn ghost" data-act="buscar-checklists">Buscar</button></div></div>
+   <div class="sub">Quedan guardados automáticamente cada vez que se completa un checklist de recepción.</div>
+   <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+   ${rs.slice(0,150).map(r=>{
+     const ck=r.checklist,marcados=C.checklistItems.filter((it,i)=>ck.items&&ck.items['i'+i]);
+     const fecha=new Date(ck.hecho||0);
+     const fstr=ck.hecho?(fecha.toLocaleDateString('es-PY')+' '+String(fecha.getHours()).padStart(2,'0')+':'+String(fecha.getMinutes()).padStart(2,'0')):'—';
+     return `<div class="rc" style="flex-direction:column;align-items:stretch;gap:6px">
+       <div class="h" style="width:100%"><span><span class="chapa">${esc(r.chapa)}</span> · ${esc(r.nombre||'Sin nombre')}</span><span class="sub">${fstr}</span></div>
+       <div style="font-size:13px">${marcados.length?marcados.map(it=>`<span style="color:#b45309">⚠ ${esc(it)}</span>`).join(' · '):'<span style="color:#15803d">✓ Sin daños marcados</span>'}</div>
+       ${(ck.obs||'').trim()?`<div class="sub">Obs: ${esc(ck.obs)}</div>`:''}
+       ${(ck.fotos||[]).length?`<div style="display:flex;gap:6px;flex-wrap:wrap">${ck.fotos.slice(0,4).map(f=>`<img src="${f}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid #ddd">`).join('')}</div>`:''}
+       <div class="bar" style="gap:8px">
+         <button class="btn sm" style="background:#db2777;border-color:#db2777" data-act="ver-checklist" data-v="${r.id}">🖼 Ver / copiar imagen</button>
+         ${waOk(r.wa)?`<button class="btn sm ghost" data-act="chk-reenviar" data-v="${r.id}">📤 Reenviar por WhatsApp</button>`:''}
+       </div>
+     </div>`}).join('')||'<div class="empty">No hay checklists que coincidan con la búsqueda</div>'}
+   </div></div>`;
+}
+async function mVerChecklist(id){
+  const r=S.reservas[id];if(!r||!r.checklist){toast('Este vehículo no tiene checklist guardado');return}
+  toast('Generando imagen…');
+  const blob=await imgChecklistBlob(r,r.checklist);
+  const url=URL.createObjectURL(blob);
+  M._hist={id,blob};
+  modal(`<h3>Checklist de recepción · <span class="chapa">${esc(r.chapa)}</span></h3>
+   <div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden"><img src="${url}" style="width:100%;display:block"></div>
+   <div class="bar" style="margin-top:14px;justify-content:space-between;flex-wrap:wrap;gap:8px">
+     <button class="btn" style="background:#db2777;border-color:#db2777" data-act="chk-copiar-hist" data-v="${id}">📋 Copiar imagen</button>
+     ${waOk(r.wa)?`<button class="btn ghost" data-act="chk-reenviar" data-v="${id}">📤 Reenviar por WhatsApp</button>`:''}
+     <button class="btn ghost" data-act="m-cerrar">Cerrar</button>
+   </div>`);
+}
+async function reenviarChecklistGuardado(id){
+  const r=S.reservas[id];
+  if(!r||!waOk(r.wa)){toast('No hay WhatsApp cargado para este cliente');return}
+  if(!r.checklist){toast('Este vehículo no tiene checklist guardado');return}
+  toast('Generando imagen…');
+  const blob=await imgChecklistBlob(r,r.checklist);
+  const fecha=new Date(r.checklist.hecho||Date.now());
+  const msg=`Hola! 👋 Te reenviamos la evidencia de cómo recibimos tu vehículo *${r.chapa}* el ${fLarga(r.fecha)} a las ${String(fecha.getHours()).padStart(2,'0')}:${String(fecha.getMinutes()).padStart(2,'0')}hs. Mirá la imagen adjunta con el estado de recepción registrado.\n\n- Lavadero RI18`;
+  let compartido=false;
+  if(navigator.canShare){
+    try{
+      const file=new File([blob],'checklist-'+r.chapa+'.png',{type:'image/png'});
+      if(navigator.canShare({files:[file]})){await navigator.share({files:[file],text:msg,title:'Checklist de recepción'});compartido=true}
+    }catch(err){if(err&&err.name==='AbortError')return}
+  }
+  if(!compartido){
+    let copiado=false;
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);copiado=true}catch(err){}
+    window.open(waLink(r.wa,msg),'_blank');
+    if(!copiado){
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download='checklist-'+r.chapa+'.png';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+    }
+    toast(copiado?'Imagen copiada: pegala (Ctrl+V) en el chat que se abrió':'Se descargó la imagen: adjuntala en el chat que se abrió');
+  }
 }
 function imgChecklistBlob(r,checklist){
   const C=cfg();
@@ -749,7 +855,7 @@ async function enviarChecklistCliente(id){
   toast('Generando imagen…');
   const blob=await imgChecklistBlob(r,checklist);
   const ahora=new Date();
-  const msg=`Hola! 👋 Así recibimos tu vehículo *${r.chapa}* hoy ${fLarga(hoy())} a las ${String(ahora.getHours()).padStart(2,'0')}:${String(ahora.getMinutes()).padStart(2,'0')}hs. Mirá la imagen adjunta con el estado de recepción.\n\nSi no recibimos respuesta en los próximos 10 minutos, entendemos que estás de acuerdo con este estado de recepción.\n\n- Lavadero RI18`;
+  const msg=`Hola! 👋 Te enviamos evidencia de cómo recibimos tu vehículo *${r.chapa}* hoy ${fLarga(hoy())} a las ${String(ahora.getHours()).padStart(2,'0')}:${String(ahora.getMinutes()).padStart(2,'0')}hs. Mirá la imagen adjunta con el detalle del estado de recepción.\n\nSi no recibimos novedades tuyas dentro de los próximos 10 minutos, entendemos que estás de acuerdo con este estado de recepción.\n\n- Lavadero RI18`;
   let compartido=false;
   if(navigator.canShare){
     try{
@@ -758,14 +864,18 @@ async function enviarChecklistCliente(id){
         await navigator.share({files:[file],text:msg,title:'Checklist de recepción'});
         compartido=true;
       }
-    }catch(err){if(err&&err.name==='AbortError')return}
+    }catch(err){if(err&&err.name==='AbortError'){modal('');return}}
   }
   if(!compartido){
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download='checklist-'+r.chapa+'.png';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    let copiado=false;
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);copiado=true}catch(err){}
     window.open(waLink(r.wa,msg),'_blank');
-    toast('Se descargó la imagen: adjuntala en el chat de WhatsApp que se abrió');
+    if(!copiado){
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download='checklist-'+r.chapa+'.png';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+    }
+    toast(copiado?'Imagen copiada 📋 Pegala (Ctrl+V) en el chat de WhatsApp que se abrió':'Se descargó la imagen: adjuntala en el chat de WhatsApp que se abrió');
   }
   modal('');
 }
@@ -1437,7 +1547,7 @@ document.addEventListener('change',e=>{
     if(k==='nivel'){const r=S.reservas[id],niv=(cfg().nivelesSuciedad||[]).find(n=>n.id===v),recargo=niv?Number(niv.recargo)||0:0,base=Number(r.precio||0)-Number(r.descuento||0);patch('reservas',id,{nivel:v||undefined,recargo:recargo||undefined,total:base+recargo}).catch(()=>{});return}
     patch('reservas',id,{[k]:v||undefined}).catch(()=>{})}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^mis\./.test(e.target.dataset.in||''))buscarReserva();if(e.key==='Enter'&&/^login\./.test(e.target.dataset.in||''))login();if(e.key==='Enter'&&e.target.dataset.in==='l.cq'){e.target.blur();render()}if(e.key==='Escape')modal('')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^mis\./.test(e.target.dataset.in||''))buscarReserva();if(e.key==='Enter'&&/^login\./.test(e.target.dataset.in||''))login();if(e.key==='Enter'&&e.target.dataset.in==='l.cq'){e.target.blur();render()}if(e.key==='Enter'&&e.target.dataset.in==='l.ckq'){e.target.blur();render()}if(e.key==='Escape')modal('')});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id,r=U.r;
@@ -1510,6 +1620,10 @@ document.addEventListener('click',async e=>{
     const checklist={items:marcados,obs:(document.querySelector('[data-in="M.chk.obs"]')||{value:m.obs}).value||'',fotos:m.fotos.slice(),hecho:Date.now(),por:miEmail()};
     await patch('reservas',m.id,{checklist});modal('');toast('Checklist guardado');break}
   case 'chk-enviar':await enviarChecklistCliente(M.chk.id);break;
+  case 'chk-copiar':await copiarImagenChecklist();break;
+  case 'ver-checklist':await mVerChecklist(v);break;
+  case 'chk-copiar-hist':if(M._hist&&M._hist.id===v)await copiarBlobImagen(M._hist.blob,'checklist-'+((S.reservas[v]||{}).chapa||'recepcion')+'.png');break;
+  case 'chk-reenviar':await reenviarChecklistGuardado(v);break;
   case 'add-mov':{
     const n=U.l.mov,monto=Number(String(n.monto).replace(/\D/g,''))||0;
     if(!monto){toast('Poné el monto');break}
@@ -1543,6 +1657,7 @@ document.addEventListener('click',async e=>{
   case 'add-promo':{const C=JSON.parse(JSON.stringify(cfg()));C.promos.push({code:'NUEVO'+(C.promos.length+1),t:'Nueva promoción',pct:10,activo:false});if(db){try{await db.doc('config/main').set(C);toast('Promoción agregada: completala y tocá Guardar')}catch(e){writeErr(e)}}else{S.config=C;render()}break}
   case 'del-promo':{const C=JSON.parse(JSON.stringify(cfg()));C.promos.splice(Number(v),1);if(db){try{await db.doc('config/main').set(C);toast('Promoción eliminada')}catch(e){writeErr(e)}}else{S.config=C;render()}break}
   case 'buscar-cli':render();break;
+  case 'buscar-checklists':render();break;
   case 'rep-descargar':{try{const b=await imagenReporte(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Reporte_Lavadero_RI18_'+U.l.fecha+'.png';document.body.appendChild(a);a.click();a.remove();toast('Imagen descargada')}catch(e){toast('No se pudo generar la imagen')}break}
   case 'rep-compartir':{try{const b=await imagenReporte(),file=new File([b],'Reporte_Lavadero_RI18_'+U.l.fecha+'.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Reporte del día',text:'Reporte del día — Lavadero RI18 '+U.l.fecha.split('-').reverse().join('/')})}
