@@ -796,6 +796,11 @@ async function reenviarChecklistGuardado(id){
     toast(copiado?'Imagen copiada: pegala (Ctrl+V) en el chat que se abrió':'Se descargó la imagen: adjuntala en el chat que se abrió');
   }
 }
+let _logoImgCache=null;
+function logoImg(){
+  if(_logoImgCache)return _logoImgCache;
+  return _logoImgCache=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=LOGO});
+}
 function imgChecklistBlob(r,checklist){
   const C=cfg();
   return new Promise(async resolve=>{
@@ -803,6 +808,7 @@ function imgChecklistBlob(r,checklist){
     const obs=(checklist.obs||'').trim();
     const fotos=checklist.fotos||[];
     const imgs=(await Promise.all(fotos.map(src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})))).filter(Boolean);
+    const logo=await logoImg();
     const W=760,padX=28,lineH=26,thumb=140,gap=14;
     const mctx=document.createElement('canvas').getContext('2d');
     mctx.font='15px Arial';
@@ -819,9 +825,15 @@ function imgChecklistBlob(r,checklist){
     const ctx=cv.getContext('2d');
     ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,110);
-    ctx.fillStyle='#ffffff';ctx.font='bold 26px Arial';ctx.fillText('LAVADERO RI18',padX,48);
-    ctx.font='15px Arial';ctx.fillStyle='#94a3b8';ctx.fillText('Estado de recepción del vehículo',padX,74);
-    ctx.fillStyle='#22d3ee';ctx.font='bold 20px Arial';ctx.fillText(r.chapa||'',padX,100);
+    let txtX=padX;
+    if(logo){
+      const logoH=74,logoW=logoH*(logo.width/logo.height);
+      ctx.drawImage(logo,padX,18,logoW,logoH);
+      txtX=padX+logoW+16;
+    }
+    ctx.fillStyle='#ffffff';ctx.font='bold 26px Arial';ctx.fillText('LAVADERO RI18',txtX,48);
+    ctx.font='15px Arial';ctx.fillStyle='#94a3b8';ctx.fillText('Estado de recepción del vehículo',txtX,74);
+    ctx.fillStyle='#22d3ee';ctx.font='bold 20px Arial';ctx.fillText(r.chapa||'',txtX,100);
     let y=140;
     const fecha=new Date(checklist.hecho||Date.now());
     const fstr=fecha.toLocaleDateString('es-PY')+' '+String(fecha.getHours()).padStart(2,'0')+':'+String(fecha.getMinutes()).padStart(2,'0');
